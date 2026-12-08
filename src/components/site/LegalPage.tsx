@@ -9,19 +9,17 @@ export async function LegalPage({ contentKey, path }: { contentKey: string; path
   const doc = await getContent<Legal>(contentKey);
   return (
     <>
-      <section className="bg-ivory pt-[76px]">
-        <div className="container-x max-w-4xl pb-12 pt-12 lg:pt-20">
+      <section className="pt-[76px]">
+        <div className="wrap pb-12 pt-12 lg:pt-20">
           <Breadcrumbs siteUrl={siteUrl} items={[{ name: doc.title, href: path }]} />
-          <h1 className="mt-10 text-headline text-forest-950">{doc.title}</h1>
+          <h1 className="mt-10 text-headline">{doc.title}</h1>
           {doc.draft && (
-            <p className="mt-6 inline-block border border-bronze-500/40 bg-bronze-100 px-3 py-1.5 text-[0.8rem] font-semibold text-bronze-700">
-              Draft — pending legal review
-            </p>
+            <p className="mt-6 inline-block rounded-[4px] bg-lagoon-wash px-3 py-1.5 text-[0.875rem] font-semibold text-lagoon-deep">Draft, pending legal review</p>
           )}
         </div>
       </section>
-      <section className="py-14 lg:py-20">
-        <div className="container-x max-w-3xl">
+      <section className="border-t border-line py-14 lg:py-20">
+        <div className="wrap">
           <div className="prose-clinic" dangerouslySetInnerHTML={{ __html: renderMarkdown(doc.bodyMd) }} />
         </div>
       </section>

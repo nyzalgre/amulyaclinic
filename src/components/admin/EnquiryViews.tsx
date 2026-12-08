@@ -77,6 +77,17 @@ export async function EnquiryList({ kind, staff, sp }: { kind: EnquiryKind; staf
   );
 }
 
+function Attribution({ a }: { a: Record<string, string> | null }) {
+  const entries = Object.entries(a ?? {});
+  if (!entries.length) return <>Direct or unknown</>;
+  const label: Record<string, string> = { utm_source: "Source", utm_medium: "Medium", utm_campaign: "Campaign", utm_term: "Keyword", utm_content: "Ad", gclid: "Google Ads click", fbclid: "Meta click", referrer: "Came from", landing: "First page" };
+  return (
+    <ul className="space-y-0.5">
+      {entries.map(([k, v]) => <li key={k}><span className="text-muted">{label[k] ?? k}:</span> {k.endsWith("clid") ? "yes" : v}</li>)}
+    </ul>
+  );
+}
+
 export async function EnquiryDetail({ kind, staff, id, saved }: { kind: EnquiryKind; staff: Staff; id: string; saved?: string }) {
   const cfg = kinds[kind];
   if (!/^[0-9a-f-]{36}$/.test(id)) notFound();
@@ -94,6 +105,7 @@ export async function EnquiryDetail({ kind, staff, id, saved }: { kind: EnquiryK
       : ([["Subject", r.subject ?? "—"]] as [string, React.ReactNode][])),
     ["Privacy notice acknowledged", `Yes (version ${r.privacy_notice_version})`],
     ["Submitted from", r.source_page ?? "—"],
+    ["Source", <Attribution key="a" a={r.attribution} />],
     ["Last handled by", r.handler ?? "—"],
   ];
   return (

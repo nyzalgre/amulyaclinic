@@ -5,14 +5,22 @@ const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL ? new URL(process.env.N
 const supabaseHost = supabaseUrl?.hostname;
 const supabaseOrigin = supabaseUrl?.origin;
 
+// Optional analytics (see docs/MARKETING.md). Their hosts are allowed only when configured.
+const gaId = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID;
+const plausibleSrc = process.env.NEXT_PUBLIC_PLAUSIBLE_DOMAIN ? new URL(process.env.NEXT_PUBLIC_PLAUSIBLE_SRC ?? "https://plausible.io/js/script.js").origin : "";
+const gaScript = gaId ? " https://www.googletagmanager.com" : "";
+const gaConnect = gaId ? " https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com" : "";
+const gaImg = gaId ? " https://*.google-analytics.com https://*.googletagmanager.com" : "";
+const plausible = plausibleSrc ? ` ${plausibleSrc}` : "";
+
 const csp = [
   "default-src 'self'",
   // Next.js inlines small bootstrapping scripts; 'unsafe-inline' is limited to scripts/styles from this origin.
-  "script-src 'self' 'unsafe-inline'" + (process.env.NODE_ENV === "development" ? " 'unsafe-eval'" : ""),
+  "script-src 'self' 'unsafe-inline'" + gaScript + plausible + (process.env.NODE_ENV === "development" ? " 'unsafe-eval'" : ""),
   "style-src 'self' 'unsafe-inline'",
-  `img-src 'self' data: blob:${supabaseOrigin ? ` ${supabaseOrigin}` : ""}`,
+  `img-src 'self' data: blob:${supabaseOrigin ? ` ${supabaseOrigin}` : ""}${gaImg}`,
   "font-src 'self'",
-  `connect-src 'self'${supabaseOrigin ? ` ${supabaseOrigin}` : ""}`,
+  `connect-src 'self'${supabaseOrigin ? ` ${supabaseOrigin}` : ""}${gaConnect}${plausible}`,
   "frame-src https://www.google.com https://maps.google.com",
   "frame-ancestors 'none'",
   "form-action 'self'",

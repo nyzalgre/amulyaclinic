@@ -73,11 +73,11 @@ export const siteContent: Record<string, { label: string; value: unknown }> = {
   "home.hero": {
     label: "Homepage — hero",
     value: {
-      eyebrow: "Amulya Clinic · East Patel Nagar, New Delhi",
-      heading: "Considered surgery, explained with care.",
+      eyebrow: "Amulya Clinic, East Patel Nagar",
+      heading: "Plastic, cosmetic and reconstructive surgery in New Delhi",
       subheading:
-        "Plastic, reconstructive and aesthetic treatments led by Dr. Charanjeev Sobti — beginning, always, with an honest consultation.",
-      primaryCta: "Request a consultation",
+        "Dr. Charanjeev Sobti sees patients at Amulya Clinic in East Patel Nagar. Every treatment begins with an in-person consultation, where he explains what a procedure involves, its risks and its recovery.",
+      primaryCta: "Book a consultation",
       secondaryCta: "Explore treatments",
     },
   },
@@ -91,7 +91,7 @@ export const siteContent: Record<string, { label: string; value: unknown }> = {
   "home.process": {
     label: "Homepage — patient-care process",
     value: {
-      heading: "How care at Amulya Clinic begins",
+      heading: "From first enquiry to aftercare",
       steps: [
         { title: "Send an enquiry", body: "Use the form, call or WhatsApp. An enquiry is not an appointment — the clinic will contact you to arrange a time." },
         { title: "Consultation", body: "Meet Dr. Sobti in person to discuss your concerns, medical history and goals." },
@@ -103,7 +103,7 @@ export const siteContent: Record<string, { label: string; value: unknown }> = {
   "home.cta": {
     label: "Homepage — closing call to action",
     value: {
-      heading: "Have a question about a treatment?",
+      heading: "Ask the clinic about a treatment",
       body: "Send an enquiry and the clinic will contact you to arrange a consultation. Please don't include medical records or photographs.",
     },
   },
@@ -144,7 +144,11 @@ When you submit an appointment enquiry or contact form we collect: your name, mo
 
 We do **not** ask for medical records, diagnoses or photographs through this website. Please do not include them in your message.
 
-We use a strictly necessary cookie only for staff sign-in to the clinic's private administration area. We do not use advertising or analytics cookies on this website.
+We use a strictly necessary cookie only for staff sign-in to the clinic's private administration area. We do not use advertising cookies on this website.
+
+When you arrive from a link that carries campaign information (for example a link in our Instagram profile or Google Business Profile), your browser keeps that campaign label, the website you came from and the first page you opened for the length of your visit. If you then send an enquiry, this is stored with it so we can see which channels people use to find us. It contains nothing you typed.
+
+If the clinic turns on website statistics, we use either a cookieless statistics tool or, only if you agree in the banner, Google Analytics with advertising features switched off. You can change your choice at any time using "Cookie settings" in the footer. *(Clinic to name the tool chosen before launch.)*
 
 ## Why we use it
 Only to respond to your enquiry and arrange a consultation, and to keep a record of the enquiry. We do not sell your data or use it for marketing without separate consent.
@@ -226,4 +230,10 @@ export const approvalItems: { area: string; title: string; detail: string }[] = 
   { area: "Compliance", title: "Review against current NMC advertising guidance", detail: "Confirm all public copy complies with the NMC guidelines on ethical advertising and public communication current at launch." },
   { area: "Technical", title: "Configure email notifications", detail: "Set EMAIL_PROVIDER and credentials so new enquiries notify the clinic and patients receive acknowledgements." },
   { area: "Technical", title: "Point the domain and verify redirects", detail: "After DNS cut-over, spot-check the 49 permanent redirects listed in docs/REDIRECTS.md and submit the new sitemap in Google Search Console." },
+  { area: "Content", title: "Review the three new patient guides", detail: "Guides on checking a surgeon's qualifications, preparing for a consultation and questions to ask (/guides) are general, non-promotional patient information written for the redesign. Dr. Sobti should read and approve them before launch; edit or remove any line he disagrees with." },
+  { area: "Compliance", title: "Approve the AI-generated illustrations and their disclosure", detail: "Sculpture, instrument and fabric images (and the 3D relief on the home page) were generated with Higgsfield. They show no people. Each is recorded in the media library with its provenance, and the footer and /image-credits disclose them. Confirm this approach against the NMC guidelines on AI-generated promotional content (6 October 2026) and replace any image the clinic prefers not to use." },
+  { area: "Brand", title: "Supply the master logo file if one exists", detail: "The site uses a vector redraw (trace) of the 240px logo from the old website. If the clinic or its designer has the original vector artwork, replace public/brand/amulya-logo.svg and src/components/site/logo-path.ts." },
+  { area: "Doctor profile", title: "Confirm the recoloured portrait", detail: "In the client-supplied portrait the mint wall behind Dr. Sobti was recoloured to the site's pale aqua. Nothing about him was altered. Confirm he is happy with it, or use the original in Admin → Doctor profile." },
+  { area: "Marketing", title: "Set up analytics (optional)", detail: "Set NEXT_PUBLIC_PLAUSIBLE_DOMAIN for cookieless statistics, or NEXT_PUBLIC_GA_MEASUREMENT_ID for Google Analytics 4 (shown only after visitors agree). See docs/MARKETING.md. Update the privacy policy to name the tool chosen." },
+  { area: "Marketing", title: "Claim and update the Google Business Profile", detail: "Use the tracked link from Admin → Campaign links (Google Business Profile preset) as the website button, keep the name, address and phone identical to the website, and add the categories 'Plastic surgeon' and 'Plastic surgery clinic'. Do not offer incentives for reviews." },
 ];

@@ -1,8 +1,9 @@
+import Image from "next/image";
 import Link from "next/link";
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
 import { MobileContactBar } from "@/components/site/MobileContactBar";
-import { ContourArt } from "@/components/site/art";
+import { art } from "@/content/art";
 
 export const metadata = { title: "Page not found", robots: { index: false } };
 
@@ -10,18 +11,22 @@ export default function NotFound() {
   return (
     <>
       <Header />
-      <main id="main" className="grain relative flex min-h-[85svh] items-center overflow-hidden bg-ivory pt-[76px]">
-        <ContourArt seed="404-amulya" className="absolute -right-32 top-10 size-[42rem] opacity-70" />
-        <div className="container-x relative py-24">
-          <p className="eyebrow">Error 404</p>
-          <h1 className="mt-6 max-w-3xl text-display text-forest-950">This page has <span className="italic text-bronze-700">moved</span> or no longer exists.</h1>
-          <p className="mt-8 max-w-xl text-[1.1rem] leading-relaxed text-ink-soft">
-            Our website has been rebuilt, so some older addresses have changed. You may find what you were looking for below.
-          </p>
-          <div className="mt-10 flex flex-wrap gap-4">
-            <Link href="/" className="btn btn-primary">Go to the homepage</Link>
-            <Link href="/treatments" className="btn btn-ghost">Browse treatments</Link>
-            <Link href="/contact" className="link-underline self-center">Contact the clinic</Link>
+      <main id="main" className="pt-[76px]">
+        <div className="wrap grid min-h-[calc(100svh-76px)] items-center gap-10 py-12 lg:grid-cols-12 lg:gap-8">
+          <div className="lg:col-span-7">
+            <p className="kicker">Page not found</p>
+            <h1 className="mt-4 text-headline">This page has moved or no longer exists</h1>
+            <p className="mt-6 max-w-xl text-lead text-body">
+              The clinic&apos;s website has been rebuilt, so some older addresses have changed. One of these should get you where you were going.
+            </p>
+            <div className="mt-9 flex flex-wrap gap-3">
+              <Link href="/" className="btn btn-primary">Go to the home page</Link>
+              <Link href="/treatments" className="btn btn-secondary">Browse treatments</Link>
+              <Link href="/contact" className="btn btn-secondary">Contact the clinic</Link>
+            </div>
+          </div>
+          <div className="lg:col-span-5">
+            <div className="frame aspect-[4/5] max-h-[70svh] w-full"><Image src={art.face.src} alt="" fill sizes="(min-width:1024px) 36vw, 92vw" className="object-cover" /></div>
           </div>
         </div>
       </main>

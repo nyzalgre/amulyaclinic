@@ -1,18 +1,21 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight, Clock, Mail, MapPin, MessageCircle, Phone } from "lucide-react";
+import { ArrowRight, ArrowUpRight, MapPin, MessageCircle, Phone } from "lucide-react";
 import { getArticles, getCategories, getClinic, getContent, getDoctor, getTreatments } from "@/lib/data/public";
 import { siteUrl } from "@/lib/env";
 import { pageMetadata } from "@/lib/metadata";
 import { directionsHref, fullAddress, mapEmbedSrc, telHref, whatsappHref } from "@/lib/links";
-import { HeroSculpture } from "@/components/site/HeroSculpture";
-import { FlowLines } from "@/components/site/art";
-import { ParallaxImage, Reveal, RevealWords } from "@/components/site/motion";
-import { TreatmentFinder } from "@/components/site/TreatmentFinder";
+import { art, categoryArt } from "@/content/art";
+import { faceAreas } from "@/content/areas";
+import { guides } from "@/content/guides";
+import { AreaExplorer } from "@/components/site/AreaExplorer";
+import { ProcessSteps } from "@/components/site/ProcessSteps";
+import { MarkingLine } from "@/components/site/MarkingLine";
+import { EnterWords } from "@/components/site/enter";
 import { MapFacade } from "@/components/site/MapFacade";
 import { AppointmentForm } from "@/components/forms/EnquiryForms";
 import { JsonLd } from "@/components/site/seo";
-import { clinicJsonLd } from "@/lib/structured-data";
+import { clinicJsonLd, websiteJsonLd } from "@/lib/structured-data";
 
 export const revalidate = 3600;
 
@@ -20,9 +23,9 @@ export async function generateMetadata() {
   return pageMetadata({
     path: "/",
     absoluteTitle: true,
-    title: "Amulya Clinic — Plastic & Reconstructive Surgery in Patel Nagar, New Delhi",
+    title: "Plastic Surgery Clinic in Patel Nagar, New Delhi | Dr. Charanjeev Sobti | Amulya Clinic",
     description:
-      "Plastic, reconstructive, cosmetic and aesthetic treatments at Amulya Clinic, East Patel Nagar, New Delhi, led by Dr. Charanjeev Sobti. Send an enquiry to arrange a consultation.",
+      "Plastic, cosmetic and reconstructive surgery with Dr. Charanjeev Sobti at Amulya Clinic, East Patel Nagar, New Delhi. Rhinoplasty, gynecomastia, liposuction, hair transplant, scar and cleft surgery. Book a consultation.",
   });
 }
 
@@ -30,259 +33,256 @@ type Hero = { eyebrow: string; heading: string; subheading: string; primaryCta: 
 type Block = { heading: string; body: string };
 type Process = { heading: string; steps: { title: string; body: string }[] };
 
+const style = (vars: Record<string, string | number>) => vars as React.CSSProperties;
+
 export default async function HomePage() {
   const [clinic, doctor, treatments, categories, articles, hero, intro, process, cta] = await Promise.all([
     getClinic(), getDoctor(), getTreatments(), getCategories(), getArticles(),
     getContent<Hero>("home.hero"), getContent<Block>("home.intro"), getContent<Process>("home.process"), getContent<Block>("home.cta"),
   ]);
-  const headingWords = hero.heading.split(" ");
-  const italicWord = headingWords[headingWords.length - 1]?.replace(/[.,]/g, "");
+
+  const bySlug = new Map(treatments.map((t) => [t.slug, t]));
+  const areas = faceAreas
+    .map(({ slugs, ...a }) => ({ ...a, treatments: slugs.flatMap((s) => (bySlug.get(s) ? [{ slug: s, title: bySlug.get(s)!.title }] : [])) }))
+    .filter((a) => a.treatments.length);
+  const others = categories
+    .filter((c) => c.slug !== "face")
+    .map((c) => ({ slug: c.slug, name: c.name, count: treatments.filter((t) => t.categorySlug === c.slug).length }))
+    .filter((c) => c.count);
+  const portrait = doctor.portraitUrl ?? "/images/doctor/dr-charanjeev-sobti-portrait-mist.webp";
+  const verifiedQuals = doctor.qualifications.filter((q) => q.label);
 
   return (
     <>
-      <JsonLd data={clinicJsonLd(clinic, doctor, siteUrl)} />
+      <JsonLd data={[clinicJsonLd(clinic, doctor, siteUrl), websiteJsonLd(siteUrl)]} />
 
-      {/* ───────────── Hero ───────────── */}
-      <section className="grain relative overflow-hidden bg-ivory pt-[76px]">
-        <FlowLines className="absolute inset-x-0 top-24 h-[480px] w-full" />
-        <div className="container-x relative grid min-h-[calc(100svh-76px)] items-center gap-12 pb-16 pt-10 lg:grid-cols-12 lg:gap-6 lg:pb-0 lg:pt-0">
-          <div className="relative z-10 lg:col-span-7 lg:pb-24">
-            <Reveal><p className="eyebrow">{hero.eyebrow}</p></Reveal>
-            <h1 className="mt-6 text-display text-forest-950">
-              <RevealWords text={hero.heading} italic={italicWord ? [italicWord] : []} />
+      {/* ───────── 1. Hero ───────── */}
+      <section className="relative overflow-hidden pt-[76px]" aria-labelledby="hero-title">
+        <div className="wrap grid min-h-[calc(100svh-76px)] items-center gap-10 pb-10 pt-6 lg:grid-cols-12 lg:gap-8 lg:pb-12">
+          <div className="relative z-10 lg:col-span-7">
+            <p className="kicker enter-fade flex items-center gap-2" style={style({ "--d": "0.05s" })}>
+              <MapPin className="size-4" aria-hidden /> {hero.eyebrow}
+            </p>
+            <h1 id="hero-title" className="mt-5 text-[clamp(2.6rem,1.5rem+3.9vw,5.1rem)] leading-[1.02] tracking-[-0.025em]">
+              <EnterWords text={hero.heading} />
             </h1>
-            <Reveal delay={0.5}>
-              <p className="mt-8 max-w-xl text-[1.12rem] leading-relaxed text-ink-soft">{hero.subheading}</p>
-            </Reveal>
-            <Reveal delay={0.65} className="mt-10 flex flex-wrap items-center gap-x-6 gap-y-4">
+            <p className="enter-fade mt-7 max-w-xl text-lead text-body" style={style({ "--d": "0.7s" })}>{hero.subheading}</p>
+            <div className="enter-fade mt-9 flex flex-wrap items-center gap-3" style={style({ "--d": "0.85s" })}>
               <Link href="/book-appointment" className="btn btn-primary">
                 {hero.primaryCta} <ArrowRight className="size-4" aria-hidden />
               </Link>
-              <Link href="/treatments" className="link-underline">{hero.secondaryCta}</Link>
-            </Reveal>
-            <Reveal delay={0.8} className="mt-14 flex flex-wrap gap-x-8 gap-y-3 border-t border-line pt-6 text-[0.88rem] text-ink-soft">
-              <a href={telHref(clinic)} className="flex items-center gap-2 hover:text-forest-950"><Phone className="size-4 text-bronze-700" aria-hidden />{clinic.phoneDisplay}</a>
-              <a href={whatsappHref(clinic)} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 hover:text-forest-950"><MessageCircle className="size-4 text-bronze-700" aria-hidden />WhatsApp</a>
-              <span className="flex items-center gap-2"><MapPin className="size-4 text-bronze-700" aria-hidden />East Patel Nagar, New Delhi</span>
-            </Reveal>
+              <a href={whatsappHref(clinic)} target="_blank" rel="noopener noreferrer" className="btn btn-secondary">
+                <MessageCircle className="size-4 text-lagoon-deep" aria-hidden /> WhatsApp the clinic
+              </a>
+            </div>
+            <p className="enter-fade mt-8 text-[0.9375rem] text-muted" style={style({ "--d": "1s" })}>
+              Call <a href={telHref(clinic)} className="font-semibold text-ink underline decoration-lagoon/60 underline-offset-4 hover:decoration-ink">{clinic.phoneDisplay}</a> to ask about a consultation time.
+            </p>
           </div>
 
-          <div className="relative lg:col-span-5 lg:self-end">
-            <div className="relative mx-auto aspect-[4/5] w-full max-w-[460px]">
-              <div className="arch absolute inset-x-0 bottom-0 top-[14%] overflow-hidden bg-forest-900">
-                <HeroSculpture className="absolute -right-[34%] -top-[14%] size-[86%] opacity-80" />
-                <div className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-forest-950/70 to-transparent" />
+          <div className="relative lg:col-span-5">
+            <div className="relative mx-auto w-full max-w-[520px] lg:mr-0">
+              <div className="frame enter-wipe aspect-[4/5] max-h-[76svh] w-full bg-mist">
+                <Image
+                  src={portrait}
+                  alt={doctor.portraitAlt ?? `${doctor.fullName}`}
+                  fill
+                  priority
+                  sizes="(min-width: 1024px) 38vw, 92vw"
+                  className="object-cover object-[50%_18%]"
+                />
               </div>
-              <Image
-                src="/images/doctor/dr-charanjeev-sobti-cutout.webp"
-                alt={`${doctor.fullName}, ${doctor.displayTitle}`}
-                width={773}
-                height={819}
-                priority
-                sizes="(min-width: 1024px) 460px, 90vw"
-                className="absolute bottom-0 left-1/2 w-[96%] -translate-x-1/2"
+              <MarkingLine
+                d="M18 630 C -4 450, 20 260, 105 160 S 300 22, 505 52"
+                viewBox="0 0 520 650"
+                className="pointer-events-none absolute inset-0 size-full"
+                delay={0.9}
               />
-              <div className="absolute -left-4 bottom-8 max-w-[15rem] bg-paper/95 px-5 py-4 shadow-[0_20px_50px_-25px_rgba(16,48,42,0.5)] backdrop-blur sm:-left-10">
-                <p className="font-serif text-[1.35rem] leading-tight text-forest-950">{doctor.fullName}</p>
-                <p className="mt-1 text-[0.78rem] tracking-wide text-muted">{doctor.displayTitle}</p>
+              <div className="enter-fade absolute bottom-4 left-4 rounded-[10px] bg-white/95 px-4 py-3 shadow-[0_16px_40px_-24px_rgb(13_42_48/0.6)]" style={style({ "--d": "1.1s" })}>
+                <p className="font-display text-[1.25rem] leading-tight text-ink">{doctor.fullName}</p>
+                <p className="text-[0.875rem] text-muted">{doctor.displayTitle}</p>
               </div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* ───────────── Treatment marquee ───────────── */}
-      <div className="overflow-hidden border-y border-forest-800 bg-forest-950 py-5 text-ivory/80" aria-hidden>
-        <div className="animate-marquee flex w-max gap-10 whitespace-nowrap font-serif text-[1.6rem] italic">
-          {[...treatments, ...treatments].map((t, i) => (
-            <span key={i} className="flex items-center gap-10">{t.title}<span className="size-1.5 rounded-full bg-bronze-500" /></span>
-          ))}
-        </div>
-      </div>
-
-      {/* ───────────── Introduction ───────────── */}
-      <section className="py-24 lg:py-36">
-        <div className="container-x grid gap-14 lg:grid-cols-12">
-          <div className="lg:col-span-5">
-            <Reveal><p className="eyebrow">The clinic</p></Reveal>
-            <Reveal delay={0.1}><h2 className="mt-5 text-headline text-forest-950">{intro.heading}</h2></Reveal>
-            <Reveal delay={0.2}><p className="mt-8 text-[1.08rem] leading-[1.8] text-ink-soft">{intro.body}</p></Reveal>
-            <Reveal delay={0.3}>
-              <Link href="/about" className="link-underline mt-8">About Amulya Clinic <ArrowUpRight className="size-4" /></Link>
-            </Reveal>
+      {/* ───────── 2. Explore by area (moment: the 3D relief) ───────── */}
+      <section className="border-t border-line py-20 lg:py-28" aria-labelledby="areas-title">
+        <div className="wrap">
+          <div className="grid gap-6 lg:grid-cols-12 lg:items-end">
+            <h2 id="areas-title" className="text-headline lg:col-span-6">Start with the part of you that you&apos;re thinking about</h2>
+            <p className="max-w-md text-lead text-body lg:col-span-5 lg:col-start-8">
+              Choose an area to see the treatments the clinic offers for it. Each page explains what the procedure involves and how to arrange a consultation.
+            </p>
           </div>
-          <div className="relative lg:col-span-6 lg:col-start-7">
-            <ParallaxImage
-              src="/images/doctor/dr-sobti-consultation.webp"
-              alt="Dr. Charanjeev Sobti speaking with a patient at his consultation desk"
-              sizes="(min-width: 1024px) 50vw, 100vw"
-              className="aspect-[4/5] w-full lg:aspect-[5/6]"
-            />
-            <p className="mt-4 max-w-xs text-[0.8rem] text-muted">Consultations take place in person at the clinic in East Patel Nagar.</p>
+          <div className="mt-12 lg:mt-14">
+            <AreaExplorer areas={areas} others={others} />
           </div>
         </div>
       </section>
 
-      {/* ───────────── Doctor preview ───────────── */}
-      <section className="relative overflow-hidden bg-forest-950 py-24 text-ivory lg:py-32">
-        <div className="container-x grid items-center gap-14 lg:grid-cols-12">
-          <Reveal className="lg:col-span-4">
-            <div className="arch relative mx-auto aspect-[4/5] max-w-sm overflow-hidden bg-forest-800">
-              <Image src={doctor.portraitUrl ?? "/images/doctor/dr-charanjeev-sobti-portrait-hires.jpg"} alt={doctor.portraitAlt ?? doctor.fullName} fill sizes="(min-width:1024px) 30vw, 80vw" className="object-cover object-top" />
-            </div>
-          </Reveal>
-          <div className="lg:col-span-7 lg:col-start-6">
-            <Reveal><p className="eyebrow !text-bronze-300">Lead surgeon</p></Reveal>
-            <Reveal delay={0.1}><h2 className="mt-5 text-headline">{doctor.fullName}</h2></Reveal>
-            <Reveal delay={0.2}><p className="mt-7 max-w-2xl text-[1.1rem] leading-[1.8] text-ivory/75">{doctor.shortBio}</p></Reveal>
-            {doctor.qualifications.length > 0 && (
-              <Reveal delay={0.25}>
-                <ul className="mt-8 flex flex-wrap gap-2">
-                  {doctor.qualifications.map((q) => (
-                    <li key={q.label} className="rounded-full border border-ivory/20 px-4 py-1.5 text-[0.82rem] text-ivory/85">{q.label}</li>
-                  ))}
-                </ul>
-              </Reveal>
-            )}
-            <Reveal delay={0.3} className="mt-10 flex flex-wrap gap-4">
-              <Link href="/dr-charanjeev-sobti" className="btn btn-bronze">Meet Dr. Sobti</Link>
-              <Link href="/book-appointment" className="btn btn-ghost-light">Request a consultation</Link>
-            </Reveal>
+      {/* ───────── 3. Treatments by area ───────── */}
+      <section className="bg-white py-20 lg:py-28" aria-labelledby="treat-title">
+        <div className="wrap">
+          <div className="flex flex-wrap items-end justify-between gap-6">
+            <h2 id="treat-title" className="max-w-2xl text-headline">{treatments.length} treatments across {categories.length} areas</h2>
+            <Link href="/treatments" className="link-draw">See every treatment <ArrowUpRight className="size-4" aria-hidden /></Link>
           </div>
-        </div>
-      </section>
-
-      {/* ───────────── Treatment categories + discovery ───────────── */}
-      <section className="py-24 lg:py-36" id="treatments">
-        <div className="container-x">
-          <div className="grid gap-8 lg:grid-cols-12">
-            <div className="lg:col-span-6">
-              <Reveal><p className="eyebrow">Treatments</p></Reveal>
-              <Reveal delay={0.1}><h2 className="mt-5 text-headline text-forest-950">Find the treatment you&apos;re <span className="italic text-bronze-700">considering</span></h2></Reveal>
-            </div>
-            <Reveal delay={0.2} className="lg:col-span-5 lg:col-start-8 lg:self-end">
-              <p className="text-[1.02rem] leading-relaxed text-ink-soft">
-                {treatments.length} treatments across {categories.length} areas — from facial and body procedures to reconstructive surgery. Each page explains how consultation works and how to enquire.
-              </p>
-            </Reveal>
-          </div>
-          <ul className="mt-14 grid grid-cols-2 border-t border-l border-line sm:grid-cols-3 lg:grid-cols-6">
-            {categories.map((c, i) => {
-              const count = treatments.filter((t) => t.categorySlug === c.slug).length;
+          <ul className="mt-12 grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
+            {categories.map((c) => {
+              const list = treatments.filter((t) => t.categorySlug === c.slug);
+              if (!list.length) return null;
+              const pic = art[categoryArt[c.slug] ?? "face"];
               return (
-                <Reveal as="li" key={c.slug} delay={i * 0.05} className="border-r border-b border-line">
-                  <Link href={`/treatments?category=${c.slug}`} className="group flex h-full flex-col justify-between gap-8 p-5 transition-colors hover:bg-forest-950 hover:text-ivory sm:p-6">
-                    <span className="text-[0.75rem] font-semibold tracking-[0.16em] text-muted uppercase group-hover:text-bronze-300">{String(count).padStart(2, "0")} treatments</span>
-                    <span className="flex items-end justify-between gap-2 font-serif text-[1.5rem] leading-tight text-forest-950 group-hover:text-ivory">
-                      {c.name}<ArrowUpRight className="size-5 shrink-0 transition-transform duration-500 group-hover:rotate-45" aria-hidden />
-                    </span>
+                <li key={c.slug}>
+                  <Link href={`/treatments?category=${c.slug}`} className="group lift block">
+                    <div className="frame aspect-[4/3]">
+                      <Image src={pic.src} alt={pic.alt} fill sizes="(min-width: 1024px) 30vw, (min-width: 640px) 45vw, 92vw" className="object-cover" />
+                    </div>
+                    <div className="mt-5 flex items-baseline justify-between gap-4">
+                      <h3 className="text-title transition-colors group-hover:text-lagoon-deep">{c.name}</h3>
+                      <span className="text-[0.9375rem] text-muted">{list.length} {list.length === 1 ? "treatment" : "treatments"}</span>
+                    </div>
+                    <p className="mt-2 text-[1rem] leading-relaxed text-body">{list.map((t) => t.title).join(", ")}</p>
                   </Link>
-                </Reveal>
+                </li>
               );
             })}
           </ul>
-          <div className="mt-20">
-            <TreatmentFinder
-              variant="compact"
-              items={treatments.map(({ slug, title, summary, categorySlug, categoryName }) => ({ slug, title, summary, categorySlug, categoryName }))}
-              categories={categories}
-            />
-          </div>
         </div>
       </section>
 
-      {/* ───────────── Patient-care process ───────────── */}
-      <section className="grain bg-sand/60 py-24 lg:py-32">
-        <div className="container-x">
-          <Reveal><p className="eyebrow">Patient care</p></Reveal>
-          <Reveal delay={0.1}><h2 className="mt-5 max-w-3xl text-headline text-forest-950">{process.heading}</h2></Reveal>
-          <ol className="mt-16 grid gap-px bg-line sm:grid-cols-2 lg:grid-cols-4">
-            {process.steps.map((s, i) => (
-              <Reveal as="li" key={s.title} delay={i * 0.08} className="bg-sand/60 p-7 lg:p-8">
-                <span className="font-serif text-[2.2rem] text-bronze-700 italic">{["i", "ii", "iii", "iv", "v", "vi"][i]}.</span>
-                <h3 className="mt-6 font-sans text-[1.05rem] font-bold text-forest-950">{s.title}</h3>
-                <p className="mt-3 text-[0.95rem] leading-relaxed text-ink-soft">{s.body}</p>
-              </Reveal>
-            ))}
-          </ol>
-        </div>
-      </section>
-
-      {/* ───────────── Verified clinic information ───────────── */}
-      <section className="py-24 lg:py-32">
-        <div className="container-x grid gap-14 lg:grid-cols-12">
-          <div className="lg:col-span-5">
-            <Reveal><p className="eyebrow">Visit the clinic</p></Reveal>
-            <Reveal delay={0.1}><h2 className="mt-5 text-headline text-forest-950">East Patel Nagar, <span className="italic">New Delhi</span></h2></Reveal>
-            <dl className="mt-10 divide-y divide-line border-y border-line">
-              {[
-                { icon: MapPin, term: "Address", desc: <address className="not-italic">{fullAddress(clinic)}</address> },
-                { icon: Phone, term: "Phone & WhatsApp", desc: <a href={telHref(clinic)} className="hover:underline">{clinic.phoneDisplay}</a> },
-                { icon: Mail, term: "Email", desc: <a href={`mailto:${clinic.email}`} className="break-all hover:underline">{clinic.email}</a> },
-                {
-                  icon: Clock, term: "Consultation timings",
-                  desc: clinic.openingHours?.length
-                    ? <ul>{clinic.openingHours.map((h) => <li key={h.days}>{h.days}: {h.hours}</li>)}</ul>
-                    : <span>Please call the clinic to confirm current timings.</span>,
-                },
-              ].map(({ icon: Icon, term, desc }) => (
-                <div key={term} className="grid grid-cols-[1.5rem_1fr] gap-4 py-5">
-                  <Icon className="mt-0.5 size-4 text-bronze-700" aria-hidden />
-                  <div>
-                    <dt className="text-[0.75rem] font-semibold tracking-[0.14em] text-muted uppercase">{term}</dt>
-                    <dd className="mt-1.5 text-[1rem] text-ink">{desc}</dd>
-                  </div>
-                </div>
-              ))}
-            </dl>
-          </div>
-          <Reveal delay={0.15} className="lg:col-span-7">
-            <MapFacade src={mapEmbedSrc(clinic)} label={fullAddress(clinic)} directions={directionsHref(clinic)} />
-          </Reveal>
-        </div>
-      </section>
-
-      {/* ───────────── Articles (only clinically approved) ───────────── */}
-      {articles.length > 0 && (
-        <section className="border-t border-line py-24 lg:py-32">
-          <div className="container-x">
-            <div className="flex flex-wrap items-end justify-between gap-6">
-              <div>
-                <Reveal><p className="eyebrow">Articles</p></Reveal>
-                <Reveal delay={0.1}><h2 className="mt-5 text-headline text-forest-950">Read before you <span className="italic">decide</span></h2></Reveal>
+      {/* ───────── 4. The surgeon (brand band) ───────── */}
+      <section className="bg-ink py-20 text-porcelain lg:py-28" aria-labelledby="doctor-title">
+        <div className="wrap grid items-center gap-12 lg:grid-cols-12 lg:gap-8">
+          <div className="lg:col-span-7">
+            <Link href="/dr-charanjeev-sobti" className="group block" aria-label={`About ${doctor.fullName}`}>
+              <div className="frame aspect-[16/10] bg-ink-2">
+                <Image src="/images/doctor/dr-sobti-consultation.webp" alt="Dr. Charanjeev Sobti speaking at his consultation desk" fill sizes="(min-width: 1024px) 55vw, 92vw" className="object-cover" />
               </div>
-              <Link href="/articles" className="link-underline">All articles <ArrowUpRight className="size-4" /></Link>
+            </Link>
+          </div>
+          <div className="lg:col-span-5">
+            <p className="text-[0.9375rem] font-medium text-lagoon-soft">Your surgeon</p>
+            <h2 id="doctor-title" className="mt-3 text-headline text-porcelain">{doctor.fullName}</h2>
+            <p className="mt-6 text-lead text-porcelain/80">{intro.body}</p>
+            {verifiedQuals.length > 0 && (
+              <ul className="mt-7 flex flex-wrap gap-2" aria-label="Qualifications">
+                {verifiedQuals.map((q) => (
+                  <li key={q.label} className="rounded-[4px] border border-porcelain/20 px-3 py-1.5 text-[0.875rem] text-porcelain/90">{q.label}</li>
+                ))}
+              </ul>
+            )}
+            <div className="mt-9 flex flex-wrap gap-3">
+              <Link href="/dr-charanjeev-sobti" className="btn btn-light">Read about Dr. Sobti</Link>
+              <Link href="/about" className="btn btn-outline-light">About the clinic</Link>
             </div>
-            <ul className="mt-14 grid gap-10 md:grid-cols-3">
-              {articles.slice(0, 3).map((a, i) => (
-                <Reveal as="li" key={a.slug} delay={i * 0.08}>
-                  <Link href={`/articles/${a.slug}`} className="group block border-t border-forest-900 pt-6">
-                    <time dateTime={a.publishedAt} className="text-[0.78rem] text-muted">
-                      {new Date(a.publishedAt).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" })}
-                    </time>
-                    <h3 className="mt-3 text-[1.7rem] leading-tight text-forest-950 group-hover:underline group-hover:decoration-bronze-500 group-hover:underline-offset-4">{a.title}</h3>
-                    <p className="mt-3 text-[0.95rem] leading-relaxed text-ink-soft">{a.excerpt}</p>
-                  </Link>
-                </Reveal>
-              ))}
-            </ul>
           </div>
-        </section>
-      )}
+        </div>
+      </section>
 
-      {/* ───────────── Enquiry ───────────── */}
-      <section className="bg-ivory py-24 lg:py-32" id="enquire">
-        <div className="container-x grid gap-14 lg:grid-cols-12">
-          <div className="lg:col-span-4">
-            <Reveal><p className="eyebrow">Enquire</p></Reveal>
-            <Reveal delay={0.1}><h2 className="mt-5 text-headline text-forest-950">{cta.heading}</h2></Reveal>
-            <Reveal delay={0.2}><p className="mt-6 leading-relaxed text-ink-soft">{cta.body}</p></Reveal>
-            <Reveal delay={0.3} className="mt-8 space-y-3 text-[0.95rem]">
-              <a href={telHref(clinic)} className="flex items-center gap-3 text-forest-900 hover:underline"><Phone className="size-4" aria-hidden />Call {clinic.phoneDisplay}</a>
-              <a href={whatsappHref(clinic)} target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 text-forest-900 hover:underline"><MessageCircle className="size-4" aria-hidden />Message on WhatsApp</a>
-            </Reveal>
+      {/* ───────── 5. Process (moment: the marking line draws) ───────── */}
+      <section className="py-20 lg:py-28" aria-labelledby="process-title">
+        <div className="wrap">
+          <div className="grid gap-8 lg:grid-cols-12 lg:items-end">
+            <h2 id="process-title" className="text-headline lg:col-span-6">{process.heading}</h2>
+            <p className="max-w-md text-lead text-body lg:col-span-5 lg:col-start-8">{cta.body}</p>
           </div>
-          <div className="lg:col-span-7 lg:col-start-6">
+          <div className="mt-14 lg:mt-20">
+            <ProcessSteps steps={process.steps} />
+          </div>
+          <div className="mt-16 grid gap-6 lg:grid-cols-12">
+            <div className="frame aspect-[16/7] lg:col-span-8">
+              <Image src={art.aftercare.src} alt={art.aftercare.alt} fill sizes="(min-width: 1024px) 60vw, 92vw" className="object-cover" />
+            </div>
+            <div className="flex flex-col justify-end gap-4 lg:col-span-4">
+              <p className="text-[1rem] leading-relaxed text-body">
+                Not sure what to ask? Our printable checklist covers what to bring and what usually happens at a first consultation.
+              </p>
+              <Link href={`/guides/${guides[1].slug}`} className="link-draw self-start">Open the consultation checklist <ArrowUpRight className="size-4" aria-hidden /></Link>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ───────── 6. Patient guides ───────── */}
+      <section className="border-t border-line bg-white py-20 lg:py-28" aria-labelledby="guides-title">
+        <div className="wrap">
+          <div className="flex flex-wrap items-end justify-between gap-6">
+            <h2 id="guides-title" className="max-w-2xl text-headline">Read before your consultation</h2>
+            <Link href="/guides" className="link-draw">All patient guides <ArrowUpRight className="size-4" aria-hidden /></Link>
+          </div>
+          <ul className="mt-12 grid gap-x-6 gap-y-12 md:grid-cols-3">
+            {[...guides.map((g) => ({ href: `/guides/${g.slug}`, title: g.title, text: g.description, pic: art[g.art], meta: `${g.readingMinutes} min read` })),
+              ...articles.slice(0, 3).map((a) => ({ href: `/articles/${a.slug}`, title: a.title, text: a.excerpt, pic: art.profile, meta: "Article" }))]
+              .slice(0, 3)
+              .map((g) => (
+                <li key={g.href}>
+                  <Link href={g.href} className="group lift block">
+                    <div className="frame aspect-[4/3]">
+                      <Image src={g.pic.src} alt="" fill sizes="(min-width: 768px) 30vw, 92vw" className="object-cover" />
+                    </div>
+                    <p className="mt-5 text-[0.9375rem] text-muted">{g.meta}</p>
+                    <h3 className="mt-1 text-title transition-colors group-hover:text-lagoon-deep">{g.title}</h3>
+                    <p className="mt-3 text-[1rem] leading-relaxed text-body">{g.text}</p>
+                  </Link>
+                </li>
+              ))}
+          </ul>
+        </div>
+      </section>
+
+      {/* ───────── 7. Visit ───────── */}
+      <section className="py-20 lg:py-28" aria-labelledby="visit-title">
+        <div className="wrap grid gap-12 lg:grid-cols-12 lg:gap-8">
+          <div className="lg:col-span-5">
+            <h2 id="visit-title" className="text-headline">Visit the clinic in East Patel Nagar</h2>
+            <address className="mt-7 text-lead not-italic text-body">{fullAddress(clinic)}</address>
+            <dl className="mt-8 divide-y divide-line border-y border-line text-[1rem]">
+              <div className="flex flex-wrap justify-between gap-x-6 gap-y-1 py-4">
+                <dt className="text-muted">Phone and WhatsApp</dt>
+                <dd><a href={telHref(clinic)} className="font-semibold text-ink hover:text-lagoon-deep">{clinic.phoneDisplay}</a></dd>
+              </div>
+              <div className="flex flex-wrap justify-between gap-x-6 gap-y-1 py-4">
+                <dt className="text-muted">Email</dt>
+                <dd><a href={`mailto:${clinic.email}`} className="font-semibold text-ink hover:text-lagoon-deep">{clinic.email}</a></dd>
+              </div>
+              <div className="flex flex-wrap justify-between gap-x-6 gap-y-1 py-4">
+                <dt className="text-muted">Consultation times</dt>
+                <dd className="text-ink">
+                  {clinic.openingHours?.length
+                    ? clinic.openingHours.map((h) => <span key={h.days} className="block text-right">{h.days}: {h.hours}</span>)
+                    : "Call the clinic to arrange a time"}
+                </dd>
+              </div>
+            </dl>
+            <div className="mt-8 flex flex-wrap gap-3">
+              <a href={directionsHref(clinic)} target="_blank" rel="noopener noreferrer" className="btn btn-primary">
+                <MapPin className="size-4" aria-hidden /> Get directions
+              </a>
+              <a href={telHref(clinic)} className="btn btn-secondary"><Phone className="size-4 text-lagoon-deep" aria-hidden /> Call the clinic</a>
+            </div>
+          </div>
+          <div className="lg:col-span-7">
+            <MapFacade src={mapEmbedSrc(clinic)} label={fullAddress(clinic)} directions={directionsHref(clinic)} />
+          </div>
+        </div>
+      </section>
+
+      {/* ───────── 8. Enquiry ───────── */}
+      <section className="bg-mist py-20 lg:py-28" id="enquire" aria-labelledby="enquire-title">
+        <div className="wrap grid gap-12 lg:grid-cols-12 lg:gap-8">
+          <div className="lg:col-span-4">
+            <h2 id="enquire-title" className="text-headline">{cta.heading}</h2>
+            <p className="mt-6 text-lead text-body">
+              Leave your name and number and the clinic will call you to arrange a consultation. Sending this form does not book an appointment.
+            </p>
+            <div className="frame mt-10 hidden aspect-[4/5] lg:block">
+              <Image src={art.loupe.src} alt="" fill sizes="28vw" className="object-cover" />
+            </div>
+          </div>
+          <div className="rounded-[var(--radius-card)] bg-white p-6 sm:p-10 lg:col-span-7 lg:col-start-6">
             <AppointmentForm treatments={treatments.map(({ slug, title }) => ({ slug, title }))} sourcePage="/" />
           </div>
         </div>

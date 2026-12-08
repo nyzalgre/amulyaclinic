@@ -19,6 +19,20 @@ The National Medical Commission issued these guidelines on 6 October 2026 (Ethic
 
 Recommended: have the clinic's adviser review the final public copy against the full guidelines before launch (approval item).
 
+### Images and AI-generated content (v2 redesign)
+
+- The only photographs of a person are real photographs of Dr. Sobti. In one, the plain wall behind him was recoloured to the site palette by colour keying; he is not altered. Earlier, a background was removed with Higgsfield's background-removal tool, with no generative change.
+- All other images are AI-generated still lifes (Higgsfield, December 2026) of sculpture, instruments, fabric and a seedling. They show no real person, no patient, no result and no clinic room, so they cannot be read as clinical evidence.
+- Each AI image is stored in the media library with `source = ai_assisted` and a provenance note, disclosed in the footer on every page and listed on `/image-credits`, in line with the guidelines' source-marking expectation for AI-generated or AI-altered promotional material.
+- The 3D face on the home page is driven by an AI-generated depth map of an abstract sculpted face, not a person.
+- The clinic should confirm this approach in the launch checklist (item: *Approve the AI-generated illustrations and their disclosure*).
+
+### Marketing features
+
+- Patient guides contain general information only, with no outcome claims, prices or references to the clinic's results. They are listed for clinical review.
+- Campaign tracking records only campaign labels, the referring site and the landing page; it is disclosed in the privacy notice.
+- Analytics is off by default. If enabled, Plausible runs cookieless; Google Analytics loads only after consent, with advertising features off. No advertising pixel is installed, by design.
+
 ## Digital Personal Data Protection Act, 2023 & Rules — readiness
 
 - **Notice at collection:** both forms show a plain-language notice and require an explicit acknowledgement; the notice version is stored with each enquiry.

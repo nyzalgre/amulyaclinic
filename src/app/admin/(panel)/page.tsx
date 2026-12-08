@@ -22,6 +22,10 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
           latest: await db.query(`select id, reference, full_name, treatment_label, status, created_at from public.appointment_enquiries order by created_at desc limit 6`),
           byTreatment: await db.query(`select coalesce(treatment_label, 'Not specified') as label, count(*)::int as n from public.appointment_enquiries
                                        where created_at > now() - interval '90 days' group by 1 order by 2 desc limit 6`),
+          byChannel: await db.query(`select public.enquiry_channel(attribution) as label, count(*)::int as n from (
+                                       select attribution from public.appointment_enquiries where created_at > now() - interval '90 days'
+                                       union all select attribution from public.contact_enquiries where created_at > now() - interval '90 days') x
+                                     group by 1 order by 2 desc limit 8`),
         }
       : null;
     const approvals = await db.query(`select id, area, title from public.approval_items where status = 'open' order by created_at limit 8`);
@@ -84,6 +88,23 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
               ))}
               {data.enquiries.byTreatment.length === 0 && <li className="text-muted">No data yet.</li>}
             </ul>
+          </Card>
+        )}
+        {data.enquiries && (
+          <Card title="Where enquiries come from" description="Last 90 days, appointments and messages. Based on campaign links and the referring site.">
+            <ul className="space-y-3 text-sm">
+              {data.enquiries.byChannel.map((b) => {
+                const top = Math.max(1, ...data.enquiries!.byChannel.map((c) => c.n));
+                return (
+                  <li key={b.label}>
+                    <div className="flex justify-between"><span>{b.label}</span><span className="font-semibold tabular-nums">{b.n}</span></div>
+                    <div className="mt-1 h-2 rounded-full bg-ivory"><div className="h-2 rounded-full bg-lagoon" style={{ width: `${(b.n / top) * 100}%` }} /></div>
+                  </li>
+                );
+              })}
+              {data.enquiries.byChannel.length === 0 && <li className="text-muted">No data yet.</li>}
+            </ul>
+            <Link href="/admin/campaign-links" className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-forest-700 hover:underline">Build a tracked link <ArrowRight className="size-4" /></Link>
           </Card>
         )}
         <Card title={`Approval items (${data.openApprovals} open)`} description="Information the clinic must confirm before launch. Nothing here is shown publicly until confirmed.">

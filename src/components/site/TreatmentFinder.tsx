@@ -1,23 +1,19 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { ArrowUpRight, Search } from "lucide-react";
 import clsx from "clsx";
-import { ContourArt } from "./art";
 
-type Item = { slug: string; title: string; summary: string; categorySlug: string | null; categoryName: string | null };
+type Item = { slug: string; title: string; summary: string; categorySlug: string | null; categoryName: string | null; image: string };
 type Cat = { slug: string; name: string };
 
 /**
- * Treatment discovery: search + category filter + an interactive index list.
- * Hovering a row moves a soft spotlight and reveals that treatment's motif.
+ * Treatment index: search, category filter and a list whose rows swap the picture
+ * in the sticky frame beside it.
  */
-export function TreatmentFinder({
-  items, categories, initialCategory, variant = "full",
-}: { items: Item[]; categories: Cat[]; initialCategory?: string; variant?: "full" | "compact" }) {
-  const reduce = useReducedMotion();
+export function TreatmentFinder({ items, categories, initialCategory }: { items: Item[]; categories: Cat[]; initialCategory?: string }) {
   const [q, setQ] = useState("");
   const [cat, setCat] = useState<string>(initialCategory && categories.some((c) => c.slug === initialCategory) ? initialCategory : "all");
   const [hover, setHover] = useState<string | null>(null);
@@ -29,93 +25,85 @@ export function TreatmentFinder({
     );
   }, [items, q, cat]);
 
-  const shown = variant === "compact" ? filtered.slice(0, 8) : filtered;
-  const preview = hover ?? shown[0]?.slug ?? "amulya";
+  const current = items.find((i) => i.slug === hover) ?? filtered[0] ?? items[0];
+  const images = useMemo(() => [...new Set(items.map((i) => i.image))], [items]);
 
   return (
-    <div className="grid gap-10 lg:grid-cols-12">
-      <div className="lg:col-span-4">
-        <label htmlFor="treatment-search" className="sr-only">Search treatments</label>
-        <div className="relative">
-          <Search className="pointer-events-none absolute top-1/2 left-0 size-4 -translate-y-1/2 text-muted" aria-hidden />
-          <input
-            id="treatment-search"
-            type="search"
-            value={q}
-            onChange={(e) => setQ(e.target.value)}
-            placeholder="Search, e.g. rhinoplasty"
-            className="field pl-7"
-            autoComplete="off"
-          />
-        </div>
-        <div role="group" aria-label="Filter by category" className="mt-6 flex flex-wrap gap-2">
-          {[{ slug: "all", name: "All" }, ...categories].map((c) => (
-            <button
-              key={c.slug}
-              type="button"
-              aria-pressed={cat === c.slug}
-              onClick={() => setCat(c.slug)}
-              className={clsx(
-                "rounded-full border px-4 py-2 text-[0.82rem] font-medium transition-colors",
-                cat === c.slug ? "border-forest-900 bg-forest-900 text-ivory" : "border-forest-900/20 text-ink-soft hover:border-forest-900",
-              )}
-            >
-              {c.name}
-            </button>
-          ))}
-        </div>
-        <div className="relative mt-10 hidden aspect-[4/5] overflow-hidden bg-forest-950 lg:block">
-          <AnimatePresence mode="popLayout" initial={false}>
-            <motion.div
-              key={preview}
-              initial={reduce ? false : { opacity: 0, scale: 1.06 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={reduce ? undefined : { opacity: 0 }}
-              transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-              className="absolute inset-0"
-            >
-              <ContourArt seed={preview} tone="dark" className="h-full w-full" />
-            </motion.div>
-          </AnimatePresence>
-          <p className="absolute bottom-6 left-6 right-6 font-serif text-[1.9rem] leading-tight text-ivory">
-            {items.find((i) => i.slug === preview)?.title ?? "Find a treatment"}
-          </p>
+    <div className="grid gap-10 lg:grid-cols-12 lg:gap-8">
+      <div className="lg:col-span-5">
+        <div className="lg:sticky lg:top-28">
+          <label htmlFor="treatment-search" className="field-label">Search treatments</label>
+          <div className="relative">
+            <Search className="pointer-events-none absolute top-1/2 left-4 size-4 -translate-y-1/2 text-muted" aria-hidden />
+            <input
+              id="treatment-search"
+              type="search"
+              value={q}
+              onChange={(e) => setQ(e.target.value)}
+              placeholder="For example, rhinoplasty"
+              className="field pl-11"
+              autoComplete="off"
+            />
+          </div>
+          <div role="group" aria-label="Filter by area" className="mt-5 flex flex-wrap gap-2">
+            {[{ slug: "all", name: "All areas" }, ...categories].map((c) => (
+              <button
+                key={c.slug}
+                type="button"
+                aria-pressed={cat === c.slug}
+                onClick={() => setCat(c.slug)}
+                className={clsx(
+                  "min-h-11 rounded-full border px-4 text-[0.9375rem] font-medium transition-[background-color,color,border-color,transform] active:scale-[0.97]",
+                  cat === c.slug ? "border-ink bg-ink text-porcelain" : "border-line bg-white text-ink hover:border-ink/40",
+                )}
+              >
+                {c.name}
+              </button>
+            ))}
+          </div>
+          <div className="frame mt-8 hidden aspect-[5/4] lg:block">
+            {images.map((src) => (
+              <Image
+                key={src}
+                src={src}
+                alt=""
+                fill
+                sizes="36vw"
+                className={clsx("object-cover transition-opacity duration-500", current?.image === src ? "opacity-100" : "opacity-0")}
+              />
+            ))}
+          </div>
         </div>
       </div>
 
-      <div className="lg:col-span-8">
-        <p className="mb-4 text-[0.8rem] text-muted" aria-live="polite">
+      <div className="lg:col-span-7">
+        <p className="mb-3 text-[0.9375rem] text-muted" aria-live="polite">
           {filtered.length} {filtered.length === 1 ? "treatment" : "treatments"}
         </p>
         <ul className="border-t border-line">
-          {shown.map((t, i) => (
-            <li key={t.slug} onMouseEnter={() => setHover(t.slug)} onFocus={() => setHover(t.slug)} className="group relative border-b border-line">
-              <Link href={`/treatments/${t.slug}`} className="relative z-10 grid grid-cols-[2.5rem_1fr_auto] items-baseline gap-4 py-6 sm:grid-cols-[3.5rem_1fr_10rem_auto]">
-                <span className="font-serif text-lg text-bronze-700 tabular-nums">{String(i + 1).padStart(2, "0")}</span>
+          {filtered.map((t) => (
+            <li key={t.slug} onMouseEnter={() => setHover(t.slug)} className="border-b border-line">
+              <Link
+                href={`/treatments/${t.slug}`}
+                onFocus={() => setHover(t.slug)}
+                className="group grid grid-cols-[1fr_auto] items-start gap-4 py-6"
+              >
                 <span>
-                  <span className="block font-serif text-[1.65rem] leading-tight text-forest-950 transition-transform duration-500 ease-(--ease-editorial) group-hover:translate-x-2 sm:text-[2rem]">
-                    {t.title}
+                  <span className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
+                    <span className="font-display text-[1.75rem] leading-tight text-ink transition-colors group-hover:text-lagoon-deep sm:text-[2rem]">{t.title}</span>
+                    <span className="text-[0.9375rem] text-muted">{t.categoryName}</span>
                   </span>
-                  <span className="mt-1.5 block max-w-xl text-[0.92rem] leading-relaxed text-muted">{t.summary}</span>
+                  <span className="mt-2 block max-w-xl text-[1rem] leading-relaxed text-body">{t.summary}</span>
                 </span>
-                <span className="hidden text-[0.78rem] font-semibold tracking-[0.14em] text-muted uppercase sm:block">{t.categoryName}</span>
-                <ArrowUpRight className="size-5 text-forest-900 opacity-40 transition-all duration-500 group-hover:rotate-45 group-hover:opacity-100" aria-hidden />
+                <ArrowUpRight className="mt-2 size-5 text-lagoon-deep transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden />
               </Link>
-              {hover === t.slug && !reduce && (
-                <motion.span layoutId="finder-spot" className="absolute inset-0 -mx-4 bg-sand/60" transition={{ type: "spring", stiffness: 300, damping: 34 }} />
-              )}
             </li>
           ))}
         </ul>
-        {shown.length === 0 && (
-          <p className="py-10 text-muted">
-            No treatments match “{q}”. Try another term, or <Link href="/contact" className="link-underline">ask the clinic</Link>.
+        {filtered.length === 0 && (
+          <p className="py-10 text-body">
+            No treatments match &ldquo;{q}&rdquo;. Try another word, or <Link href="/contact" className="link-draw">ask the clinic</Link>.
           </p>
-        )}
-        {variant === "compact" && filtered.length > shown.length && (
-          <Link href="/treatments" className="link-underline mt-8 text-sm">
-            See all {filtered.length} treatments <ArrowUpRight className="size-4" />
-          </Link>
         )}
       </div>
     </div>

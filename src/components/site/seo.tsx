@@ -9,13 +9,13 @@ export function Breadcrumbs({ items, siteUrl, tone = "dark" }: { items: { name: 
   const all = [{ name: "Home", href: "/" }, ...items];
   return (
     <>
-      <nav aria-label="Breadcrumb" className={`text-[0.8rem] ${tone === "light" ? "text-ivory/60" : "text-muted"}`}>
+      <nav aria-label="Breadcrumb" className={`text-[0.875rem] ${tone === "light" ? "text-porcelain/60" : "text-muted"}`}>
         <ol className="flex flex-wrap items-center gap-2">
           {all.map((b, i) => (
             <li key={b.href} className="flex items-center gap-2">
               {i > 0 && <span aria-hidden>/</span>}
               {i === all.length - 1 ? (
-                <span aria-current="page" className={tone === "light" ? "text-ivory" : "text-ink-soft"}>{b.name}</span>
+                <span aria-current="page" className={tone === "light" ? "text-porcelain" : "text-ink"}>{b.name}</span>
               ) : (
                 <Link href={b.href} className="hover:underline">{b.name}</Link>
               )}

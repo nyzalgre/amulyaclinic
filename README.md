@@ -39,7 +39,14 @@ Without `DATABASE_URL` the public site still renders from the typed seed content
 | `npm run db:seed:generate` | Regenerate `supabase/seed.sql` from `src/content/*` |
 | `npm run admin:create` | Create or promote the first admin |
 | `npm run test:rls` | 13 Row-Level-Security tests against a local Postgres |
-| `npm run test:local` | Full pipeline: lint → typecheck → fresh local DB → RLS tests → build → 27 browser end-to-end tests |
+| `npm run test:local` | Full pipeline: lint → typecheck → fresh local DB → RLS tests → build → 29 browser end-to-end tests |
+
+## Design and marketing (v2, December 2026)
+
+- **Design system:** "Porcelain and lagoon", built from the logo's own aqua: Bodoni Moda headings, Hanken Grotesk text, sculpture photography and the surgeon's dashed marking line as the one graphic device. See `docs/DESIGN.md`.
+- **3D:** the home-page face relief (`src/components/site/FaceRelief.tsx`) is a three.js bas-relief driven by a depth map. It loads only near the viewport, renders on demand and falls back to a photograph without WebGL.
+- **Imagery:** real photographs of Dr. Sobti plus AI-generated still lifes with no people, recorded in the media library with provenance and disclosed on `/image-credits`.
+- **Marketing:** patient guides, generated share images, procedure/FAQ schema, `llms.txt`, enquiry source tracking, an admin campaign-link and QR builder, and optional consent-gated analytics. See `docs/MARKETING.md`.
 
 ## Documentation
 

@@ -6,7 +6,7 @@ import { useState } from "react";
 import clsx from "clsx";
 import {
   CalendarCheck, ClipboardCheck, FileText, Gauge, Image as ImageIcon, LogOut, Mail, Menu, Search, Settings,
-  ShieldCheck, Stethoscope, Type, UserRound, Users, X,
+  ShieldCheck, Stethoscope, Type, UserRound, Users, X, QrCode,
 } from "lucide-react";
 import type { StaffRole } from "@/lib/auth";
 
@@ -20,6 +20,7 @@ const items: { href: string; label: string; icon: React.ElementType; roles: Staf
   { href: "/admin/doctor", label: "Doctor profile", icon: UserRound, roles: ["admin", "editor"] },
   { href: "/admin/content", label: "Website content", icon: Type, roles: ["admin", "editor"] },
   { href: "/admin/seo", label: "SEO", icon: Search, roles: ["admin", "editor"] },
+  { href: "/admin/campaign-links", label: "Campaign links", icon: QrCode, roles: ["admin", "editor", "front_desk"] },
   { href: "/admin/approvals", label: "Approval items", icon: ClipboardCheck, roles: ["admin", "editor", "front_desk"] },
   { href: "/admin/settings", label: "Clinic settings", icon: Settings, roles: ["admin"] },
   { href: "/admin/users", label: "Staff accounts", icon: Users, roles: ["admin"] },

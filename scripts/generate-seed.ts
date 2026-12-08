@@ -56,7 +56,7 @@ values (1, ${[s.clinicName, s.tagline, s.phoneDisplay, s.phoneE164, s.whatsappNu
 on conflict (id) do nothing;`);
 
 out.push(`insert into public.doctor_profile (id, full_name, display_title, short_bio, long_bio_md, qualifications, experience_statement, experience_verified, memberships, affiliations, registration_number, registration_council, registration_verified, portrait_media_id)
-values (1, ${[d.fullName, d.displayTitle, d.shortBio, d.longBioMd, d.qualifications, d.experienceStatement, d.experienceVerified, d.memberships, d.affiliations, d.registrationNumber, d.registrationCouncil, d.registrationVerified].map(q).join(", ")}, ${q(bundledMedia.find((m) => m.key === "portrait-hires")!.id)})
+values (1, ${[d.fullName, d.displayTitle, d.shortBio, d.longBioMd, d.qualifications, d.experienceStatement, d.experienceVerified, d.memberships, d.affiliations, d.registrationNumber, d.registrationCouncil, d.registrationVerified].map(q).join(", ")}, ${q(bundledMedia.find((m) => m.key === "portrait-mist")!.id)})
 on conflict (id) do nothing;`);
 
 for (const [key, { label, value }] of Object.entries(siteContent)) {

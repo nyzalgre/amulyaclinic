@@ -16,9 +16,9 @@ export const fullAddress = (c: PublicClinic) =>
 
 export const primaryNav = [
   { href: "/treatments", label: "Treatments" },
-  { href: "/about", label: "About" },
   { href: "/dr-charanjeev-sobti", label: "Dr. Sobti" },
-  { href: "/articles", label: "Articles" },
+  { href: "/about", label: "The clinic" },
+  { href: "/guides", label: "Patient guides" },
   { href: "/faqs", label: "FAQs" },
   { href: "/contact", label: "Contact" },
 ] as const;

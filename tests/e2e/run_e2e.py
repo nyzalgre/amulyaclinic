@@ -19,6 +19,8 @@ def sql(q: str) -> str:
 def record(name, ok, detail=""):
     results.append((name, ok, detail)); print(("  ✓ " if ok else "  ✗ ") + name + (f" — {detail}" if detail else ""), flush=True)
 
+# Playwright discourages "networkidle": Next.js keeps low-priority prefetch and cache
+# revalidation requests in the background, so pages wait for "load" plus hydration instead.
 async def check(name, coro):
     try:
         detail = await coro
@@ -26,7 +28,7 @@ async def check(name, coro):
     except Exception as e:  # noqa: BLE001
         record(name, False, f"{type(e).__name__}: {str(e)[:300]}")
 
-PUBLIC = ["/", "/treatments", "/treatments/rhinoplasty", "/treatments/gynecomastia-surgery", "/about", "/dr-charanjeev-sobti",
+PUBLIC = ["/guides", "/guides/preparing-for-your-consultation", "/image-credits", "/", "/treatments", "/treatments/rhinoplasty", "/treatments/gynecomastia-surgery", "/about", "/dr-charanjeev-sobti",
           "/articles", "/book-appointment", "/contact", "/faqs", "/privacy-policy", "/terms-and-conditions", "/medical-disclaimer"]
 
 def tiny_png() -> bytes:
@@ -47,7 +49,7 @@ async def main():
         print("Public pages")
         async def public_pages():
             for path in PUBLIC:
-                r = await page.goto(APP + path, wait_until="networkidle")
+                r = await page.goto(APP + path, wait_until="load")
                 assert r and r.status == 200, f"{path} → {r.status if r else 'no response'}"
                 assert await page.locator("h1").count() == 1, f"{path} should have exactly one h1"
                 assert (await page.title()).strip(), f"{path} missing <title>"
@@ -116,10 +118,31 @@ async def main():
             return "sitemap, robots, JSON-LD and security headers"
         await check("Sitemap, robots.txt, structured data, security headers", seo_files())
 
+        async def marketing_extras():
+            r = await req.get(APP + "/og?title=Rhinoplasty&img=profile")
+            assert r.status == 200 and r.headers["content-type"].startswith("image/png"), r.status
+            r = await req.get(APP + "/og?title=x&img=../../etc/passwd")
+            assert r.status == 200, "unknown pictures must fall back, not error"
+            r = await req.get(APP + "/llms.txt")
+            body = await r.text()
+            assert r.status == 200 and "Amulya Clinic" in body and "/treatments/rhinoplasty" in body
+            sm = await (await req.get(APP + "/sitemap.xml")).text()
+            assert "/guides/how-to-check-a-plastic-surgeons-qualifications" in sm, "guides missing from sitemap"
+            await page.goto(APP + "/treatments/rhinoplasty", wait_until="load")
+            og = await page.locator('meta[property="og:image"]').first.get_attribute("content")
+            assert "/og?" in og, og
+            ld = await page.eval_on_selector_all('script[type="application/ld+json"]', "els => els.map(e => e.textContent).join(' ')")
+            assert "MedicalWebPage" in ld and "MedicalProcedure" in ld
+            await page.goto(APP + "/faqs", wait_until="load")
+            ld = await page.eval_on_selector_all('script[type="application/ld+json"]', "els => els.map(e => e.textContent).join(' ')")
+            assert "FAQPage" in ld
+            return "share images, llms.txt, guides in sitemap, procedure and FAQ schema"
+        await check("Marketing extras (share images, llms.txt, schema)", marketing_extras())
+
         async def images():
             broken = []
             for path in ["/", "/dr-charanjeev-sobti", "/about", "/treatments/rhinoplasty"]:
-                await page.goto(APP + path, wait_until="networkidle")
+                await page.goto(APP + path, wait_until="load")
                 await page.evaluate("window.scrollTo(0, document.body.scrollHeight)"); await page.wait_for_timeout(800)
                 bad = await page.eval_on_selector_all("img", "els => els.filter(i => i.complete && i.naturalWidth === 0).map(i => i.src)")
                 missing_alt = await page.eval_on_selector_all("img:not([alt])", "els => els.length")
@@ -131,7 +154,7 @@ async def main():
 
         print("Forms")
         async def appointment_validation():
-            await page.goto(APP + "/book-appointment?treatment=rhinoplasty", wait_until="networkidle")
+            await page.goto(APP + "/book-appointment?treatment=rhinoplasty", wait_until="load")
             assert await page.locator("select[name=treatment]").input_value() == "rhinoplasty"
             await page.wait_for_timeout(1300)
             await page.get_by_role("button", name="Send enquiry").click()
@@ -142,7 +165,10 @@ async def main():
         await check("Appointment form validation", appointment_validation())
 
         async def appointment_submit():
-            await page.goto(APP + "/book-appointment?treatment=rhinoplasty", wait_until="networkidle")
+            # Arrive through a tracked campaign link first, so the enquiry should carry its source
+            await page.goto(APP + "/?utm_source=e2e_test&utm_medium=social&utm_campaign=launch", wait_until="load")
+            await page.wait_for_timeout(500)
+            await page.goto(APP + "/book-appointment?treatment=rhinoplasty", wait_until="load")
             await page.fill("input[name=fullName]", "E2E Test Patient")
             await page.fill("input[name=phone]", "+91 98765 43210")
             await page.fill("input[name=email]", "e2e@example.com")
@@ -156,11 +182,13 @@ async def main():
             ref = (await page.locator("strong:has-text('APT-')").inner_text()).strip()
             row = sql(f"select full_name||'|'||phone||'|'||treatment_slug||'|'||time_preference||'|'||status from public.appointment_enquiries where reference='{ref}'")
             assert row == "E2E Test Patient|+919876543210|rhinoplasty|morning|new", row
+            attr = sql(f"select concat_ws('|', attribution->>'utm_source', attribution->>'utm_campaign', public.enquiry_channel(attribution)) from public.appointment_enquiries where reference='{ref}'")
+            assert attr == "e2e_test|launch|Social", attr
             return f"saved {ref} to the database"
         await check("Appointment enquiry submits and persists", appointment_submit())
 
         async def contact_submit():
-            await page.goto(APP + "/contact", wait_until="networkidle")
+            await page.goto(APP + "/contact", wait_until="load")
             await page.fill("input[name=fullName]", "E2E Contact")
             await page.fill("input[name=email]", "contact@example.com")
             await page.fill("textarea[name=message]", "Do you have parking nearby?")
@@ -175,7 +203,7 @@ async def main():
 
         async def bot_trap():
             before = sql("select count(*) from public.appointment_enquiries")
-            await page.goto(APP + "/book-appointment", wait_until="networkidle")
+            await page.goto(APP + "/book-appointment", wait_until="load")
             await page.fill("input[name=fullName]", "Fast Bot"); await page.fill("input[name=phone]", "9876543210")
             await page.fill("input[name=email]", "bot@example.com"); await page.check("input[name=privacyAck]")
             await page.evaluate("document.querySelector('input[name=startedAt]').value = String(Date.now())")
@@ -231,7 +259,7 @@ async def main():
             await page.select_option("select[name=reviewStatus]", "approved")
             await page.get_by_role("button", name="Save treatment").click()
             await expect(page.locator("text=Changes saved.")).to_be_visible()
-            await page.goto(APP + "/treatments/blepharoplasty", wait_until="networkidle")
+            await page.goto(APP + "/treatments/blepharoplasty", wait_until="load")
             await expect(page.get_by_role("heading", name="What the treatment involves")).to_be_visible()
             await expect(page.locator("text=Eyelid surgery for excess skin or puffiness of the eyelids.").first).to_be_visible()
             # create + delete
@@ -254,7 +282,7 @@ async def main():
             await page.select_option("select[name=reviewStatus]", "approved")
             await page.get_by_role("button", name="Save article").click()
             await expect(page.locator("text=Changes saved.")).to_be_visible()
-            await page.goto(APP + "/articles", wait_until="networkidle")
+            await page.goto(APP + "/articles", wait_until="load")
             await expect(page.locator("text=Female Hair Transplants").first).to_be_visible()
             r = await page.goto(APP + "/articles/female-hair-transplants-in-delhi-why-its-more-complex-than-mens-surgery")
             assert r.status == 200
@@ -282,7 +310,7 @@ async def main():
             await page.locator("input[name=hours_hours]").last.fill("By appointment")
             await page.get_by_role("button", name="Save settings").click()
             await expect(page.locator("text=Changes saved.")).to_be_visible()
-            await page.goto(APP + "/contact", wait_until="networkidle")
+            await page.goto(APP + "/contact", wait_until="load")
             await expect(page.locator("text=Monday – Saturday (test): By appointment")).to_be_visible()
             return "opening hours shown on contact page"
         await check("Clinic settings editing", settings_edit())
@@ -326,6 +354,19 @@ async def main():
             assert "Clinic FAQs — Amulya Clinic Delhi" in await page.title()
             return "SEO title override applied"
         await check("SEO title editing", seo_edit())
+
+        async def campaign_links():
+            await page.goto(APP + "/admin/campaign-links")
+            await expect(page.get_by_role("heading", name="Campaign links and QR codes")).to_be_visible()
+            await page.select_option("#cl-where", "gbp")
+            await page.fill("#cl-campaign", "Launch Week")
+            await expect(page.locator("text=utm_source=google_business&utm_medium=organic&utm_campaign=launch_week")).to_be_visible()
+            await expect(page.locator("[role=img] svg")).to_be_visible()
+            await page.goto(APP + "/admin")
+            await expect(page.locator("text=Where enquiries come from")).to_be_visible()
+            await expect(page.locator("text=Social").first).to_be_visible()
+            return "tracked link + QR built; dashboard shows enquiry sources"
+        await check("Campaign links and enquiry sources", campaign_links())
 
         async def approvals():
             await page.goto(APP + "/admin/approvals")
@@ -376,12 +417,12 @@ async def main():
                 c = await browser.new_context(viewport={"width": w, "height": h}, device_scale_factor=1)
                 pg = await c.new_page()
                 for path, name in [("/", "home"), ("/treatments/rhinoplasty", "treatment"), ("/book-appointment", "book"), ("/dr-charanjeev-sobti", "doctor")]:
-                    await pg.goto(APP + path, wait_until="networkidle")
+                    await pg.goto(APP + path, wait_until="load")
                     overflow = await pg.evaluate("document.documentElement.scrollWidth - window.innerWidth")
                     assert overflow <= 1, f"{label} {path} horizontal overflow {overflow}px"
                     await pg.screenshot(path=str(SHOTS / f"{label}-{name}.png"))
                 if label == "mobile":
-                    await pg.goto(APP + "/", wait_until="networkidle")
+                    await pg.goto(APP + "/", wait_until="load")
                     await expect(pg.get_by_role("navigation", name="Quick contact")).to_be_visible()
                     await pg.get_by_role("button", name="Open menu").click()
                     await expect(pg.locator("#mobile-menu")).to_be_visible()

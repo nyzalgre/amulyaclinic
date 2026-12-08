@@ -1,10 +1,11 @@
+import Image from "next/image";
 import Link from "next/link";
 import { getArticles } from "@/lib/data/public";
 import { siteUrl } from "@/lib/env";
 import { pageMetadata } from "@/lib/metadata";
+import { art } from "@/content/art";
+import { guides } from "@/content/guides";
 import { PageHero } from "@/components/site/PageHero";
-import { ContourArt } from "@/components/site/art";
-import { Reveal } from "@/components/site/motion";
 
 export const revalidate = 3600;
 
@@ -13,65 +14,64 @@ export async function generateMetadata() {
     path: "/articles",
     title: "Articles",
     description: "Educational articles from Amulya Clinic about plastic, reconstructive and aesthetic procedures, reviewed by Dr. Charanjeev Sobti.",
+    og: { img: "eyes", kicker: "Articles", title: "Notes from Amulya Clinic" },
   });
 }
 
 const fmt = (iso: string) => new Date(iso).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" });
+const pics = [art.eyes, art.profile, art.hair, art.silk, art.body, art.face];
 
 export default async function ArticlesPage() {
   const articles = await getArticles();
-  const [lead, ...rest] = articles;
   return (
     <>
       <PageHero
-        eyebrow="Articles"
         title="Notes from the clinic"
-        italic={["clinic"]}
-        intro="Educational writing about procedures and recovery. Articles are general information, not medical advice — your consultation is where individual questions are answered."
+        intro="Writing about procedures and recovery, published after Dr. Sobti has reviewed it. Articles are general information; your consultation is where individual questions are answered."
         crumbs={[{ name: "Articles", href: "/articles" }]}
         siteUrl={siteUrl}
       />
-      <section className="py-20 lg:py-28">
-        <div className="container-x">
-          {!lead ? (
-            <div className="mx-auto max-w-xl py-10 text-center">
-              <p className="font-serif text-[2rem] leading-tight text-forest-950">New articles are on their way.</p>
-              <p className="mt-4 text-ink-soft">Articles are published here once they have been clinically reviewed. In the meantime, explore the treatments or send the clinic a question.</p>
-              <div className="mt-8 flex justify-center gap-4">
-                <Link href="/treatments" className="btn btn-primary">Explore treatments</Link>
-                <Link href="/contact" className="btn btn-ghost">Contact the clinic</Link>
+      <section className="border-t border-line py-16 lg:py-24">
+        <div className="wrap">
+          {articles.length === 0 ? (
+            <div className="grid gap-10 lg:grid-cols-12 lg:gap-8">
+              <div className="lg:col-span-6">
+                <h2 className="text-headline">New articles are on their way</h2>
+                <p className="mt-5 max-w-lg text-lead text-body">Articles appear here once they have been clinically reviewed. Until then, our patient guides cover what to ask and how to prepare.</p>
+                <div className="mt-8 flex flex-wrap gap-3">
+                  <Link href="/guides" className="btn btn-primary">Read the patient guides</Link>
+                  <Link href="/treatments" className="btn btn-secondary">Explore treatments</Link>
+                </div>
               </div>
-            </div>
-          ) : (
-            <>
-              <Reveal>
-                <Link href={`/articles/${lead.slug}`} className="group grid gap-10 border-y border-line py-10 lg:grid-cols-12">
-                  <div className="relative aspect-[16/10] overflow-hidden bg-forest-950 lg:col-span-6">
-                    <ContourArt seed={lead.slug} tone="dark" className="h-full w-full transition-transform duration-[1.2s] ease-(--ease-editorial) group-hover:scale-105" />
-                  </div>
-                  <div className="lg:col-span-5 lg:col-start-8 lg:self-center">
-                    <time dateTime={lead.publishedAt} className="text-[0.8rem] text-muted">{fmt(lead.publishedAt)}</time>
-                    <h2 className="mt-4 text-title text-forest-950 group-hover:underline group-hover:decoration-bronze-500 group-hover:underline-offset-8">{lead.title}</h2>
-                    <p className="mt-5 leading-relaxed text-ink-soft">{lead.excerpt}</p>
-                    <p className="mt-6 text-sm font-semibold text-forest-900">Read article →</p>
-                  </div>
-                </Link>
-              </Reveal>
-              <ul className="mt-14 grid gap-12 md:grid-cols-2 lg:grid-cols-3">
-                {rest.map((a, i) => (
-                  <Reveal as="li" key={a.slug} delay={i * 0.06}>
-                    <Link href={`/articles/${a.slug}`} className="group block">
-                      <div className="relative aspect-[16/10] overflow-hidden bg-forest-950">
-                        <ContourArt seed={a.slug} tone="dark" className="h-full w-full transition-transform duration-[1.2s] group-hover:scale-105" />
-                      </div>
-                      <time dateTime={a.publishedAt} className="mt-5 block text-[0.8rem] text-muted">{fmt(a.publishedAt)}</time>
-                      <h2 className="mt-2 text-[1.65rem] leading-tight text-forest-950">{a.title}</h2>
-                      <p className="mt-3 text-[0.95rem] leading-relaxed text-ink-soft">{a.excerpt}</p>
+              <ul className="grid gap-4 lg:col-span-6">
+                {guides.map((g) => (
+                  <li key={g.slug}>
+                    <Link href={`/guides/${g.slug}`} className="group lift flex items-center gap-5 rounded-[var(--radius-card)] bg-white p-4">
+                      <div className="frame aspect-square w-24 shrink-0"><Image src={art[g.art].src} alt="" fill sizes="96px" className="object-cover" /></div>
+                      <span className="font-display text-[1.25rem] leading-snug text-ink transition-colors group-hover:text-lagoon-deep">{g.title}</span>
                     </Link>
-                  </Reveal>
+                  </li>
                 ))}
               </ul>
-            </>
+            </div>
+          ) : (
+            <ul className="grid gap-x-6 gap-y-12 md:grid-cols-2 lg:grid-cols-3">
+              {articles.map((a, i) => {
+                const pic = pics[i % pics.length];
+                return (
+                  <li key={a.slug}>
+                    <Link href={`/articles/${a.slug}`} className="group lift block">
+                      <div className="frame aspect-[4/3]">
+                        <Image src={a.coverUrl ?? pic.src} alt={a.coverAlt ?? ""} fill sizes="(min-width:1024px) 30vw, 92vw" className="object-cover" />
+                      </div>
+                      <time dateTime={a.publishedAt} className="mt-5 block text-[0.9375rem] text-muted">{fmt(a.publishedAt)}</time>
+                      <h2 className="mt-1 text-title transition-colors group-hover:text-lagoon-deep">{a.title}</h2>
+                      <p className="mt-3 text-[1rem] leading-relaxed text-body">{a.excerpt}</p>
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
           )}
         </div>
       </section>

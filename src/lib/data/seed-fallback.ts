@@ -27,7 +27,7 @@ export const articles = (): PublicArticle[] => []; // none are clinically approv
 export const clinic = (): PublicClinic => ({ ...clinicSettings, socialLinks: clinicSettings.socialLinks });
 
 export const doctor = (): PublicDoctor => {
-  const p = mediaByKey("portrait-hires");
+  const p = mediaByKey("portrait-mist");
   return {
     fullName: doctorProfile.fullName, displayTitle: doctorProfile.displayTitle, shortBio: doctorProfile.shortBio,
     longBioMd: doctorProfile.longBioMd,

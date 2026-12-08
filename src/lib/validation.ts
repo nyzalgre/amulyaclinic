@@ -15,10 +15,33 @@ const optionalEmail = z
   .transform((v) => (v ? v.toLowerCase() : undefined))
   .refine((v) => !v || z.email().safeParse(v).success, "Enter a valid email address.");
 
+export const ATTRIBUTION_KEYS = ["utm_source", "utm_medium", "utm_campaign", "utm_term", "utm_content", "gclid", "fbclid", "referrer", "landing"] as const;
+
+/** Campaign parameters captured in the browser (see AttributionCapture). Unknown keys and oversized values are dropped. */
+const attribution = z
+  .string()
+  .max(1500)
+  .optional()
+  .transform((raw) => {
+    if (!raw) return {} as Record<string, string>;
+    try {
+      const obj = JSON.parse(raw) as Record<string, unknown>;
+      const out: Record<string, string> = {};
+      for (const k of ATTRIBUTION_KEYS) {
+        const v = obj?.[k];
+        if (typeof v === "string" && v.trim()) out[k] = v.trim().slice(0, k === "referrer" || k === "landing" ? 200 : 100);
+      }
+      return out;
+    } catch {
+      return {} as Record<string, string>;
+    }
+  });
+
 const antiSpam = {
   company: z.string().max(0, "Leave this field empty.").optional().default(""), // honeypot
   startedAt: z.coerce.number().int().positive(),
   sourcePage: z.string().max(200).optional(),
+  attribution,
 };
 
 export const appointmentSchema = z.object({

@@ -1,5 +1,7 @@
 "use client";
 
+import { readAttribution } from "@/components/marketing/attribution";
+
 import Link from "next/link";
 import { useActionState, useEffect, useId, useRef } from "react";
 import { useFormStatus } from "react-dom";
@@ -31,7 +33,7 @@ function Field({
         {label} {optional && <span className="font-normal text-muted">(optional)</span>}
       </label>
       {children(id, describedBy)}
-      {hint && !error && <p id={hintId} className="mt-1.5 text-[0.78rem] text-muted">{hint}</p>}
+      {hint && !error && <p id={hintId} className="mt-1.5 text-[0.875rem] text-muted">{hint}</p>}
       {error && <p id={errId} className="field-error" role="alert">{error}</p>}
     </div>
   );
@@ -46,11 +48,21 @@ function Submit({ label }: { label: string }) {
   );
 }
 
+function useAttributionRef() {
+  const ref = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    if (ref.current) ref.current.value = readAttribution();
+  }, []);
+  return ref;
+}
+
 function AntiSpam({ sourcePage }: { sourcePage: string }) {
   const startedAt = useStartedAtRef();
+  const attribution = useAttributionRef();
   return (
     <>
       <input ref={startedAt} type="hidden" name="startedAt" defaultValue="" />
+      <input ref={attribution} type="hidden" name="attribution" defaultValue="" />
       <input type="hidden" name="sourcePage" value={sourcePage} />
       {/* Honeypot: hidden from people and assistive tech */}
       <div aria-hidden className="absolute -left-[9999px] h-px w-px overflow-hidden">
@@ -63,14 +75,14 @@ function AntiSpam({ sourcePage }: { sourcePage: string }) {
 function PrivacyAck({ error }: { error?: string }) {
   const id = useId();
   return (
-    <div className="rounded-sm border border-line bg-ivory/60 p-4 text-[0.85rem] leading-relaxed text-ink-soft">
+    <div className="rounded-[6px] border border-line bg-porcelain p-4 text-[0.9375rem] leading-relaxed text-body">
       <p>
         <strong className="text-ink">Privacy notice.</strong> We use these details only to respond to your enquiry and arrange a consultation.
         Please don&apos;t include medical records, diagnoses or photographs. You can ask us to delete your details at any time.{" "}
         <Link href="/privacy-policy" className="underline underline-offset-2" target="_blank">Read the privacy policy</Link>.
       </p>
       <label htmlFor={id} className="mt-3 flex cursor-pointer items-start gap-3 font-medium text-ink">
-        <input id={id} type="checkbox" name="privacyAck" required className="mt-0.5 size-4 accent-forest-900" aria-invalid={Boolean(error)} />
+        <input id={id} type="checkbox" name="privacyAck" required className="mt-1 size-[18px] shrink-0 accent-lagoon-deep" aria-invalid={Boolean(error)} />
         <span>I have read the privacy notice and agree to the clinic using my details to respond to this enquiry.</span>
       </label>
       {error && <p className="field-error" role="alert">{error}</p>}
@@ -79,10 +91,14 @@ function PrivacyAck({ error }: { error?: string }) {
 }
 
 function Success({ state, kind }: { state: Extract<FormState, { status: "success" }>; kind: "appointment" | "contact" }) {
+  useEffect(() => {
+    // Conversion signal for analytics (only reaches a provider if one is configured and consented)
+    window.dispatchEvent(new CustomEvent("amulya:track", { detail: { event: kind === "appointment" ? "enquiry_submitted" : "contact_submitted" } }));
+  }, [kind]);
   return (
-    <div role="status" className="border border-forest-900/15 bg-forest-100/50 p-8 sm:p-10">
-      <CheckCircle2 className="size-8 text-forest-700" aria-hidden />
-      <h3 className="mt-4 text-[2rem] leading-tight text-forest-950">
+    <div role="status" className="rounded-[var(--radius-card)] bg-lagoon-wash/60 p-8 sm:p-10">
+      <CheckCircle2 className="size-8 text-lagoon-deep" aria-hidden />
+      <h3 className="mt-4 text-[2rem] leading-tight">
         {kind === "appointment" ? "Thank you — your enquiry has been received." : "Thank you — your message has been sent."}
       </h3>
       {!state.reference.endsWith("RECEIVED") && (
@@ -114,10 +130,10 @@ export function AppointmentForm({
   if (state.status === "success") return <Success state={state} kind="appointment" />;
 
   return (
-    <form action={action} noValidate className="relative space-y-7">
+    <form action={action} noValidate className="relative space-y-6">
       <AntiSpam sourcePage={sourcePage} />
       {state.status === "error" && <p role="alert" className="border-l-2 border-danger bg-danger/5 px-4 py-3 text-sm text-danger">{state.message}</p>}
-      <div className="grid gap-7 sm:grid-cols-2">
+      <div className="grid gap-6 sm:grid-cols-2">
         <Field name="fullName" label="Full name" error={fe.fullName}>
           {(id, d) => <input id={id} name="fullName" autoComplete="name" required maxLength={120} className="field" aria-invalid={Boolean(fe.fullName)} aria-describedby={d} />}
         </Field>
@@ -145,7 +161,7 @@ export function AppointmentForm({
             {[["any", "Any time"], ["morning", "Morning"], ["afternoon", "Afternoon"], ["evening", "Evening"]].map(([v, l]) => (
               <label key={v} className="cursor-pointer">
                 <input type="radio" name="timePreference" value={v} defaultChecked={v === "any"} className="peer sr-only" />
-                <span className="inline-block rounded-full border border-forest-900/20 px-4 py-2 text-[0.85rem] text-ink-soft transition-colors peer-checked:border-forest-900 peer-checked:bg-forest-900 peer-checked:text-ivory peer-focus-visible:outline-2 peer-focus-visible:outline-bronze-500">{l}</span>
+                <span className="inline-block inline-flex min-h-11 items-center rounded-full border border-line bg-white px-4 text-[0.9375rem] text-ink transition-colors hover:border-ink/40 peer-checked:border-ink peer-checked:bg-ink peer-checked:text-porcelain peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-lagoon">{l}</span>
               </label>
             ))}
           </div>
@@ -157,7 +173,7 @@ export function AppointmentForm({
       <PrivacyAck error={fe.privacyAck} />
       <div className="flex flex-col items-start gap-4 sm:flex-row sm:items-center">
         <Submit label="Send enquiry" />
-        <p className="text-[0.8rem] text-muted">An enquiry is not a confirmed appointment.</p>
+        <p className="text-[0.875rem] text-muted">An enquiry is not a confirmed appointment.</p>
       </div>
     </form>
   );
@@ -168,10 +184,10 @@ export function ContactForm({ sourcePage }: { sourcePage: string }) {
   const fe = state.status === "error" ? state.fieldErrors ?? {} : {};
   if (state.status === "success") return <Success state={state} kind="contact" />;
   return (
-    <form action={action} noValidate className="relative space-y-7">
+    <form action={action} noValidate className="relative space-y-6">
       <AntiSpam sourcePage={sourcePage} />
       {state.status === "error" && <p role="alert" className="border-l-2 border-danger bg-danger/5 px-4 py-3 text-sm text-danger">{state.message}</p>}
-      <div className="grid gap-7 sm:grid-cols-2">
+      <div className="grid gap-6 sm:grid-cols-2">
         <Field name="fullName" label="Name" error={fe.fullName}>
           {(id, d) => <input id={id} name="fullName" autoComplete="name" required className="field" aria-invalid={Boolean(fe.fullName)} aria-describedby={d} />}
         </Field>

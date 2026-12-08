@@ -33,3 +33,7 @@ Create accounts in **Admin → Staff accounts**. Each person gets their own logi
 ## Approval items
 
 **Admin → Approval items** is the pre-launch checklist (doctor credentials, registration number, timings, legal review, email setup …). Resolve each with a note once confirmed.
+
+## Campaign links and QR codes (v2)
+
+**Admin → Campaign links** (all roles) builds a tracked link for any page, with presets for Google Business Profile, Instagram, Facebook, WhatsApp, YouTube, Google Ads, Meta ads, print QR and email. Copy the link or download a print-ready QR code. Enquiries that arrive through these links show their source in the enquiry, in the CSV export and under **Where enquiries come from** on the Overview page. See `docs/MARKETING.md`.

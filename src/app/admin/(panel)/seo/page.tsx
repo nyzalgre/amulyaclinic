@@ -6,7 +6,7 @@ import { SubmitButton } from "@/components/admin/client";
 
 export const metadata = { title: "SEO" };
 
-const pages = ["/", "/treatments", "/about", "/dr-charanjeev-sobti", "/articles", "/book-appointment", "/contact", "/faqs", "/privacy-policy", "/terms-and-conditions", "/medical-disclaimer"];
+const pages = ["/", "/treatments", "/about", "/dr-charanjeev-sobti", "/guides", "/articles", "/book-appointment", "/contact", "/faqs", "/privacy-policy", "/terms-and-conditions", "/medical-disclaimer", "/image-credits"];
 
 export default async function SeoAdmin({ searchParams }: { searchParams: Promise<{ saved?: string; error?: string }> }) {
   const staff = await requireStaff(["admin", "editor"]);

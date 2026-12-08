@@ -1,3 +1,6 @@
+import { art } from "./art";
+import { statSync } from "node:fs";
+
 /** Genuine clinic imagery bundled with the site (see docs/source-inventory/MEDIA.md). */
 export type BundledMedia = {
   key: string;
@@ -41,6 +44,36 @@ export const bundledMedia: BundledMedia[] = [
     alt: "Dr. Charanjeev Sobti speaking at his consultation desk", caption: null, width: 1600, height: 900, mime: "image/webp", bytes: 63664,
     source: "original_site", licence: "verified", provenance: "From amulyaclinics.in (2025/12/Dr-Sobti.png), converted to WebP without other changes.",
   },
+  {
+    key: "portrait-mist", id: "6f1d1b0e-0000-4000-8000-000000000006", url: "/images/doctor/dr-charanjeev-sobti-portrait-mist.webp",
+    alt: "Dr. Charanjeev Sobti in a white doctor's coat", caption: null, width: 1080, height: 1298, mime: "image/webp", bytes: 97384,
+    source: "clinic_upload", licence: "verified",
+    provenance: "Client-supplied portrait (December 2026). Only the plain mint wall behind him was recoloured to the site's mist colour by colour keying; the person is unaltered and no generative tools were used.",
+  },
+  ...artMedia(),
 ];
 
 export const mediaByKey = (key: string) => bundledMedia.find((m) => m.key === key)!;
+
+/** The AI-generated still-life illustrations (see src/content/art.ts) recorded in the media library with their provenance. */
+function artMedia(): BundledMedia[] {
+  return Object.entries(art).map(([key, a], i) => {
+    let bytes = 0;
+    try { bytes = statSync(`public${a.src}`).size; } catch { /* running outside the repo root */ }
+    return {
+      key: `art-${key}`,
+      id: `6f1d1b0e-0000-4000-8000-0000000001${String(i).padStart(2, "0")}`,
+      url: a.src,
+      alt: a.alt,
+      caption: null,
+      width: a.width,
+      height: a.height,
+      mime: "image/webp",
+      bytes,
+      source: "ai_assisted" as const,
+      licence: "verified" as const,
+      provenance:
+        "AI-generated illustration (Higgsfield, December 2026) from a text prompt. Shows sculpture, instruments or fabric only; no real person, patient, result or clinic room is depicted. Disclosed in the site footer and on /image-credits.",
+    };
+  });
+}
