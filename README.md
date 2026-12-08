@@ -1,36 +1,57 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Amulya Clinic — website & clinic admin
 
-## Getting Started
+Production website and private admin dashboard for **Amulya Clinic**, 28/27, Block 28, East Patel Nagar, New Delhi 110008 (lead surgeon: Dr. Charanjeev Sobti). It replaces the WordPress site at amulyaclinics.in.
 
-First, run the development server:
+- **Public site:** home, about, doctor profile, 19 treatment pages, articles, appointment request, contact, FAQs, privacy policy, terms, medical disclaimer, custom 404.
+- **Admin (`/admin`):** appointment enquiries and contact messages (status, notes, search, date filters, CSV export, erasure), treatments, articles, media library, doctor profile, website copy, SEO, clinic settings, approval items, staff accounts with roles, activity log.
+- **Compliance by design:** clinical text, doctor credentials and articles are hidden publicly until an admin verifies them; no testimonials, ratings, before/after galleries, prices or invented facts.
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Framework | Next.js 16 (App Router, Server Actions, ISR + tag revalidation), React 19, TypeScript |
+| Styling / motion | Tailwind CSS 4, Motion (Framer Motion), Three.js (one lazy-loaded hero element with static fallback) |
+| Data | Supabase Postgres with Row Level Security, accessed server-side via `pg` with per-request roles |
+| Auth | Supabase Auth (email + password), httpOnly cookies via `@supabase/ssr`, role checks on every admin page/action |
+| Storage | Supabase Storage (`media` bucket) for admin uploads |
+| Email | Pluggable: Resend, SMTP or none |
+| Fonts | Instrument Serif + Manrope, self-hosted (no Google Fonts requests) |
+
+## Quick start (development)
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+cp .env.example .env.local        # fill in Supabase values
+# apply supabase/migrations/*.sql then supabase/seed.sql to your Supabase project (see docs/DEPLOYMENT.md)
+ADMIN_EMAIL=you@example.com ADMIN_PASSWORD='a-long-passphrase' ADMIN_NAME='Your Name' npm run admin:create
+npm run dev                        # http://localhost:3000, admin at /admin
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Without `DATABASE_URL` the public site still renders from the typed seed content (useful for design previews); forms then show a "please call" message instead of pretending to submit.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Scripts
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Command | What it does |
+|---|---|
+| `npm run dev` / `build` / `start` | Next.js |
+| `npm run lint` / `typecheck` / `check` | ESLint, TypeScript, both + production build |
+| `npm run db:seed:generate` | Regenerate `supabase/seed.sql` from `src/content/*` |
+| `npm run admin:create` | Create or promote the first admin |
+| `npm run test:rls` | 13 Row-Level-Security tests against a local Postgres |
+| `npm run test:local` | Full pipeline: lint → typecheck → fresh local DB → RLS tests → build → 27 browser end-to-end tests |
 
-## Learn More
+## Documentation
 
-To learn more about Next.js, take a look at the following resources:
+- `docs/DEPLOYMENT.md` — Supabase + Vercel deployment, domain cut-over, cron for data retention
+- `docs/ADMIN_SETUP.md` — first admin, roles, day-to-day use for clinic staff
+- `docs/TESTING.md` — how the test-suite works and what it covers
+- `docs/ARCHITECTURE.md` — code layout, data flow, security model, design system
+- `docs/COMPLIANCE.md` — NMC advertising guidelines, DPDP Act readiness, what was deliberately not migrated
+- `docs/SITEMAP.md` — every page of the new site
+- `docs/REDIRECTS.md` — 49 permanent redirects from old WordPress URLs
+- `docs/source-inventory/` — audit of the old site: every page (`PAGES.md`), every image (`MEDIA.md`), flagged claims (`CLAIMS-FLAGGED.md`) and the extracted text of every page (`raw-text/`)
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Before launch
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Open **Admin → Approval items**. It lists 20 items the clinic must confirm (qualifications, registration number, timings, legal review, etc.). Nothing on that list was invented on the website.

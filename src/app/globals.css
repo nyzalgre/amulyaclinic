@@ -1,26 +1,153 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/* ───────────── Amulya Clinic design tokens ───────────── */
+@theme {
+  --color-forest-950: #0b211d;
+  --color-forest-900: #10302a;
+  --color-forest-800: #163d36;
+  --color-forest-700: #1f5047;
+  --color-forest-600: #2c6a5e;
+  --color-forest-300: #9fbfb5;
+  --color-forest-100: #dfe9e5;
+  --color-ivory: #f6f1e8;
+  --color-paper: #fbf8f2;
+  --color-sand: #ebe3d4;
+  --color-stone: #d8cfbe;
+  --color-bronze-700: #8a5f35;
+  --color-bronze-500: #a8794a;
+  --color-bronze-300: #c9a97a;
+  --color-bronze-100: #efe3cf;
+  --color-ink: #1d2220;
+  --color-ink-soft: #3b4340;
+  --color-muted: #5f6763;
+  --color-line: #ddd4c4;
+  --color-danger: #a33a2c;
+
+  --font-serif: "Instrument Serif", ui-serif, Georgia, "Times New Roman", serif;
+  --font-sans: "Manrope Variable", "Manrope", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  --text-display: clamp(3rem, 1.6rem + 6vw, 7.25rem);
+  --text-display--line-height: 0.95;
+  --text-headline: clamp(2.25rem, 1.4rem + 3.4vw, 4.25rem);
+  --text-headline--line-height: 1.02;
+  --text-title: clamp(1.75rem, 1.3rem + 1.6vw, 2.6rem);
+  --text-title--line-height: 1.08;
+
+  --ease-editorial: cubic-bezier(0.22, 1, 0.36, 1);
+  --radius-arch: 999px 999px 0 0;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+    scroll-padding-top: 6rem;
+  }
+  body {
+    @apply bg-paper text-ink font-sans antialiased;
+    font-feature-settings: "ss01", "cv11";
+  }
+  ::selection {
+    background: var(--color-bronze-100);
+    color: var(--color-forest-950);
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-bronze-500);
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+  h1, h2, h3 {
+    font-family: var(--font-serif);
+    font-weight: 400;
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+  }
+  p { text-wrap: pretty; }
+  img { max-width: 100%; height: auto; }
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@layer components {
+  .container-x {
+    @apply mx-auto w-full max-w-[1320px] px-5 sm:px-8 lg:px-12;
+  }
+  .eyebrow {
+    @apply text-[0.72rem] font-semibold tracking-[0.22em] uppercase text-bronze-700;
+  }
+  .hairline { @apply border-line; }
+
+  /* Buttons */
+  .btn {
+    @apply relative inline-flex items-center justify-center gap-2 rounded-full px-6 py-3.5 text-[0.92rem] font-semibold
+      transition-[background-color,color,box-shadow,transform] duration-300 ease-(--ease-editorial)
+      disabled:cursor-not-allowed disabled:opacity-60;
+  }
+  .btn-primary { @apply bg-forest-900 text-ivory hover:bg-forest-700 shadow-[0_10px_30px_-12px_rgba(16,48,42,0.6)]; }
+  .btn-bronze { @apply bg-bronze-500 text-forest-950 hover:bg-bronze-300; }
+  .btn-ghost { @apply border border-forest-900/25 text-forest-900 hover:border-forest-900 hover:bg-forest-900 hover:text-ivory; }
+  .btn-ghost-light { @apply border border-ivory/30 text-ivory hover:bg-ivory hover:text-forest-950; }
+
+  .link-underline {
+    @apply relative inline-flex items-center gap-1.5 font-semibold text-forest-900;
+    background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
+    transition: background-size 0.45s var(--ease-editorial);
+  }
+  .link-underline:hover, .link-underline:focus-visible { background-size: 100% 1px; }
+
+  /* Forms */
+  .field-label { @apply mb-2 block text-[0.8rem] font-semibold tracking-wide text-ink-soft; }
+  .field {
+    @apply w-full rounded-none border-0 border-b border-forest-900/25 bg-transparent px-0 py-3 text-base text-ink
+      placeholder:text-muted/60 transition-colors focus:border-forest-900 focus:outline-none focus:ring-0;
+  }
+  .field[aria-invalid="true"] { @apply border-danger; }
+  .field-error { @apply mt-1.5 text-[0.8rem] text-danger; }
+
+  /* Long-form prose (markdown) */
+  .prose-clinic { @apply text-[1.05rem] leading-[1.75] text-ink-soft; }
+  .prose-clinic > * + * { margin-top: 1.1em; }
+  .prose-clinic h2 { @apply mt-12 text-title text-forest-950; }
+  .prose-clinic h3 { @apply mt-9 text-[1.6rem] leading-tight text-forest-950; }
+  .prose-clinic h4, .prose-clinic h5 { @apply mt-7 font-sans text-base font-bold text-forest-950; }
+  .prose-clinic a { @apply text-forest-700 underline decoration-bronze-300 underline-offset-4 hover:decoration-forest-700; }
+  .prose-clinic ul { @apply list-none pl-0; }
+  .prose-clinic ul > li { @apply relative pl-6; }
+  .prose-clinic ul > li::before { content: ""; @apply absolute left-0 top-[0.8em] h-px w-3 bg-bronze-500; }
+  .prose-clinic ol { @apply list-decimal pl-6 marker:font-serif marker:text-bronze-700; }
+  .prose-clinic li + li { margin-top: 0.45em; }
+  .prose-clinic strong { @apply font-semibold text-ink; }
+  .prose-clinic blockquote { @apply border-l border-bronze-500 pl-6 font-serif text-[1.35rem] leading-snug text-forest-900 italic; }
+  .prose-clinic table { @apply w-full border-collapse text-[0.95rem]; }
+  .prose-clinic th { @apply border-b border-forest-900/30 py-2 pr-4 text-left font-semibold text-ink; }
+  .prose-clinic td { @apply border-b border-line py-2 pr-4 align-top; }
+
+  /* Arch frame used for portraits */
+  .arch { border-radius: var(--radius-arch); }
+
+  /* Subtle grain for ivory surfaces */
+  .grain { position: relative; isolation: isolate; }
+  .grain::after {
+    content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: 0.35; mix-blend-mode: multiply;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.45 0 0 0 0 0.38 0 0 0 0 0.27 0 0 0 .08 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@keyframes marquee {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(-50%, 0, 0); }
+}
+.animate-marquee { animation: marquee 60s linear infinite; }
+
+@keyframes draw {
+  from { stroke-dashoffset: var(--len, 1200); }
+  to { stroke-dashoffset: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+  .animate-marquee { animation: none; }
 }

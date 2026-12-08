@@ -1,0 +1,34 @@
+{
+ "treatments": [
+  ["gynecomastia-surgery","Gynecomastia Surgery","breast-chest",["gynecomastia-surgery-in-patel-nagar-delhi","gynecomastia-surgery-in-delhi-ncr"]],
+  ["hair-transplant","Hair Transplant","hair-skin",["hair-transplant-in-patel-nagar-delhi","hair-transplant-in-delhi-india"]],
+  ["six-pack-abs-creation","Six Pack Abs Creation","body",["six-pack-abs-surgery-in-patel-nagar-delhi","six-pack-abs-surgery-in-delhi-india"]],
+  ["breast-augmentation","Breast Augmentation","breast-chest",["breast-augmentation-surgery-in-patel-nagar-delhi","breast-augmentation-surgery-in-delhi"]],
+  ["tattoo-removal","Tattoo Removal","hair-skin",["tattoo-removal-in-patel-nagar-delhi","tattoo-removal-in-delhi-india"]],
+  ["av-fistula-surgery","AV Fistula Surgery","reconstructive",["av-fistula-surgery-in-patel-nagar-delhi","av-fistula-surgery-in-delhi-india"]],
+  ["hymenoplasty","Hymenoplasty","intimate",["hymenoplasty-surgery-in-patel-nagar-delhi","hymenoplasty-surgery-in-delhi"]],
+  ["buccal-fat-removal","Buccal Fat Removal","face",["buccal-fat-removal-surgery-in-patel-nagar-delhi","buccal-fat-removal-surgery-in-delhi"]],
+  ["chin-augmentation","Chin Augmentation","face",["chin-augmentation-surgery-in-delhi-patel-nagar","chin-augmentation-surgery-in-delhi"]],
+  ["rhinoplasty","Rhinoplasty","face",["rhinoplasty-surgery-in-patel-nagar-delhi","rhinoplasty-surgery-in-delhi"]],
+  ["dimple-creation","Dimple Creation","face",["dimple-creation-surgery-in-patel-nagar","dimple-creation-surgery-in-delhi-india"]],
+  ["mole-removal","Mole Removal","hair-skin",["mole-removal-surgery-in-patel-nagar-delhi","mole-removal-surgery-in-delhi"]],
+  ["facelift","Facelift","face",["face-lift-surgery-in-patel-nagar-delhi","face-lift-surgery-in-delhi-india"]],
+  ["cleft-lip-and-palate-surgery","Cleft Lip and Palate Surgery","reconstructive",["cleft-lip-and-palate-surgery-in-pate-nagar-delhi","cleft-lip-and-palate-surgery-in-delhi"]],
+  ["liposuction","Liposuction","body",["liposuction-surgery-in-patel-nagardelhi","liposuction-surgery-in-delhi-ncr"]],
+  ["body-contouring","Body Contouring","body",[]],
+  ["mommy-makeover","Mommy Makeover","body",["mommy-makeover-surgery-in-patel-nagar","mommy-makeover-surgery-in-delhi"]],
+  ["scar-reduction","Scar Reduction","hair-skin",["scar-reduction-treatment-in-patel-nagar-delhi","scar-reduction-treatment-in-delhi"]],
+  ["blepharoplasty","Blepharoplasty","face",["blepharoplasty-surgery-in-patel-nagar","blepharoplasty-surgery-in-delhi"]],
+  ["midface-thread-lift","Midface Thread Lift","face",[]]
+ ],
+ "articles": [
+  ["midface-thread-lift-in-delhi-the-ultimate-non-surgical-cheek-lift-for-natural-rejuvenation",[]],
+  ["female-hair-transplants-in-delhi-why-its-more-complex-than-mens-surgery",[]],
+  ["the-puffy-nipple-surgery-how-we-fix-it-without-major-scarring",[]],
+  ["facial-liposculpture-sculpting-your-best-profile",["facial-liposculpture-sculpting","facial-liposculpture-sculpting-your-best-profile-naturally"]]
+ ],
+ "pages": [
+  ["home","/"],["about-us","/about"],["contact-us","/contact"],["blogs","/articles"],["result-gallery","/treatments"]
+ ],
+ "other": [["/category/blog","/articles"],["/author/doctor-shashwatsoft-com","/about"],["/elementskit-content/:path*","/"]]
+}
